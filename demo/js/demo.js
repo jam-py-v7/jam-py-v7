@@ -3,14 +3,11 @@
 
 function Events1() { // demo 
 
-	// sadjia 
 	function on_page_loaded(task) { 
-		
-		$("title").text(task.item_caption);
 		$("#app-title").text(task.item_caption); 
 	
-		if (task.small_font) {
-			$('html').css('font-size', '14px');
+	   if (task.settings.SMALL_FON) {
+			$('html').css('font-size', '13px');
 		}
 		if (task.full_width) {
 			$('#container').removeClass('container').addClass('container-fluid');
@@ -18,7 +15,9 @@ function Events1() { // demo
 		  
 		if (task.safe_mode) {
 			$("#user-info").text(task.user_info.role_name + ' ' + task.user_info.user_name);
-			$('#log-out').removeClass("d-none") .click(function(e) {
+			$('#menu-log-out')
+			.show() 
+			.click(function(e) {
 				e.preventDefault();
 				task.logout();
 			}); 
@@ -28,7 +27,8 @@ function Events1() { // demo
 	
 		task.create_menu($("#menu"), $("#content"), {
 			splash_screen: '<h1 class="text-center">Jam.py Demo Application</h1>',
-			view_first: true
+			view_first: true,
+			custom_menu: my_custom_menu()
 		});
 	
 		$("#menu-right #admin a").click(function(e) {
@@ -46,11 +46,29 @@ function Events1() { // demo
 			);
 		});
 	
-		$("#menu-right #pass a").click(function(e) {
+		$("#menu-pass-change").click(function(e) {
 			e.preventDefault();
-			task.change_password.open({open_empty: true});
-			task.change_password.append_record();
+			task.toast('You clicked for password change...');
+			//task.change_password.open({open_empty: true});
+			//task.change_password.append_record();
 		});
+	
+		if (task.user_info && task.user_info.user_name) {
+			let nameParts = task.user_info.user_name.trim().split(/\s+/);
+			let initials = '';
+	
+			if (nameParts.length >= 2) {
+				initials = (nameParts[0][0] + nameParts[nameParts.length - 1][0]).toUpperCase();
+			}  
+		  
+			else if (nameParts.length === 1 && nameParts[0].length > 0) {
+				initials = nameParts[0].substring(0, 2).toUpperCase();
+			} else {
+				initials = 'U';
+			}
+			
+			$('#user-avatar-initials').text(initials);
+		}
 	
 		// $(document).ajaxStart(function() { $("html").addClass("wait"); });
 		// $(document).ajaxStop(function() { $("html").removeClass("wait"); });
@@ -131,6 +149,13 @@ function Events1() { // demo
 		if (!table_options_height) {
 			item.table_options.height = undefined;
 		}
+	
+		//new code
+		item.view_form.find('#report-btn').click(function() {
+			new window.bootstrap.Menu(this).toggle();
+		});
+	
+		
 		
 		translate_btns(item.view_form.find('.form-footer'));
 		return true;
@@ -194,9 +219,10 @@ function Events1() { // demo
 	function on_edit_form_close_query(item) {
 		var result = true;
 		if (item.is_changing()) {
-			result = false;
 			if (item.is_modified()) {
-				item.yes_no_cancel(task.language.save_changes,
+				result = false; // Block modal close while waiting for user confirmation
+				item.yes_no_cancel(
+					task.language.save_changes,
 					function() {
 						item.apply_record();
 					},
@@ -206,7 +232,8 @@ function Events1() { // demo
 				);
 			}
 			else {
-				item.cancel_edit();
+				item.cancel(); // Cancel edit state without re-triggering close handlers
+				result = true; // Allow the modal to close immediately
 			}
 		}
 		return result;
@@ -284,29 +311,41 @@ function Events1() { // demo
 	
 	function create_print_btns(item) {
 		var i,
-			$ul,
-			$li,
+			$btn,
+			$menuContainer,
+			$item,
 			reports = [];
+	
 		if (item.reports) {
 			for (i = 0; i < item.reports.length; i++) {
 				if (item.reports[i].can_view()) {
 					reports.push(item.reports[i]);
 				}
 			}
+	
+			$btn = item.view_form.find("#report-btn");
+			$menuContainer = $btn.siblings(".menu");
+	
 			if (reports.length) {
-				$ul = item.view_form.find("#report-btn ul");
+				$menuContainer.empty();
+	
 				for (i = 0; i < reports.length; i++) {
-					$li = $('<li><a class="dropdown-item" href="#">' + reports[i].item_caption + '</a></li>');
-					$li.find('a').data('report', reports[i]);
-					$li.on('click', 'a', function(e) {
+					let report = reports[i];
+	
+					$item = $('<a class="menu-item" href="#">' + report.item_caption + '</a>');
+					$item.data('report', report);
+	
+					$item.on('click', function(e) {
 						e.preventDefault();
-						$(this).data('report').print(false);
+						$(this).data('report').print(true);
 					});
-					$ul.append($li);
+	
+					$menuContainer.append($item);
 				}
-			}
-			else {
-				item.view_form.find("#report-btn").hide();
+	
+				$btn.show();
+			} else {
+				$btn.hide();
 			}
 		}
 		else {
@@ -327,6 +366,19 @@ function Events1() { // demo
 			}
 		});
 	}
+	
+	function my_custom_menu() {
+		const my_menu = [
+			['First',  [task.invoices, task.customers]],
+			{'Second': [task.catalogs, '', task.reports]},
+			{Third: [task.tracks, {Params: function() {alert('params clicked')}}]},
+			{Fourth: [task.task.analytics, {'Artists list': [task.artists]}]},
+			task.reports,
+			{Params: function() {task.toast('Params clicked!')}},
+		];
+	
+		return my_menu;
+	}
 	this.on_page_loaded = on_page_loaded;
 	this.on_view_form_created = on_view_form_created;
 	this.on_view_form_shown = on_view_form_shown;
@@ -341,6 +393,7 @@ function Events1() { // demo
 	this.on_edit_form_keyup = on_edit_form_keyup;
 	this.create_print_btns = create_print_btns;
 	this.translate_btns = translate_btns;
+	this.my_custom_menu = my_custom_menu;
 }
 
 task.events.events1 = new Events1();
@@ -355,6 +408,47 @@ function Events10() { // demo.catalogs.customers
 			email_btn.click(function() { send_email() });
 			print_btn.click(function() { print(item) });
 			item.table_options.multiselect = true;
+	
+			item.add_view_button('OR condition - test', {type: 'primary'}).click(function() {
+				//item.set_where({firstname__contains: 'ni', orop: {city: 'Stuttgart'}});
+				item.set_where({orop: {city: 'Toronto', country: 'Germany'}});
+				item.open();
+				item.refresh();
+				item.toast("Condition set where: {orop: {city: 'Toronto', country: 'Germany'}}");
+			});
+		
+	
+			item.add_view_dropdown('Actions', {
+				type: 'primary',
+				image: 'bi bi-printer',
+				items: [
+					{
+						text: 'Export to PDF',
+						image: 'icon-file-pdf',
+						shortcut: 'Ctrl+P',
+						action: function(item, btn) {
+							console.log('Exporting record ID:', item._primary_key_field.value);
+							// Perform export action
+						}
+					},
+					{
+						text: 'Send Email',
+						image: 'icon-envelope',
+						action: function(item, btn) {
+							console.log('Sending email for record:', item.rec_no);
+						}
+					},
+					{ divider: true },
+					{
+						text: 'Delete Permanently',
+						image: 'icon-trash',
+						disabled: true, // disabled option
+						action: function(item, btn) {
+							// Action if enabled
+						}
+					}
+				]
+			});
 		}
 	}  
 	
@@ -373,45 +467,19 @@ function Events10() { // demo.catalogs.customers
 		task.customers_report.print(false);
 	}
 	
-	function on_edit_form_created(item) {
-		item.edit_form.find('#prev-btn').click(function() {
-			item.prior();
-			item.edit();
-		});
-	
-		item.edit_form.find('#next-btn').click(function() {
-			item.next();
-			item.edit();
-		});
+	function on_edit_form_shown(item) {
+		item.edit_form.find('input.customers_age, input.sum_turnover').width(120);
 	}
 	this.on_view_form_created = on_view_form_created;
 	this.send_email = send_email;
 	this.print = print;
-	this.on_edit_form_created = on_edit_form_created;
+	this.on_edit_form_shown = on_edit_form_shown;
 }
 
 task.events.events10 = new Events10();
 
 function Events15() { // demo.catalogs.tracks 
 
-	function on_edit_form_created(item) {
-		item.edit_options.width = 900;
-	
-		item.create_inputs(item.edit_form.find("#edit-top"), {
-			fields: ['name', 'album'],
-			col_count: 2,
-			label_on_top: true
-		});
-	
-		item.create_inputs(item.edit_form.find("#edit-left"), {
-			fields: ['artist', 'composer', 'media_type', 'genre']
-		});
-	
-		item.create_inputs(item.edit_form.find("#edit-right"), {
-			fields: ['milliseconds', 'bytes', 'tracks_sold', 'unitprice']
-		});
-	}
-	
 	function on_view_form_created(item) {
 		if (!item.lookup_field) {
 			item.table_options.height -= 200;
@@ -520,21 +588,67 @@ function Events15() { // demo.catalogs.tracks
 			copy.append_record();
 		}
 	}
-	this.on_edit_form_created = on_edit_form_created;
+	
+	
+	// function on_edit_form_created(item) {
+	// }
+	function on_edit_form_created(item) {
+		item.edit_options.floating_labels = true;
+		item.edit_options.width = 900;
+	}
+	
+	function on_edit_form_shown(item) {
+		// item.edit_form.find('input.name').width('200%');
+	
+	
+		item.create_inputs(item.edit_form.find("#edit-top"), {
+			fields: ['name'], in_well: false,
+		});
+	
+		item.create_inputs(item.edit_form.find("#edit-left"), {
+			fields: ['album', 'artist', 'composer', 'media_type'], in_well: false,
+		});
+	
+		item.create_inputs(item.edit_form.find("#edit-right"), {
+			fields: ['genre', 'milliseconds', 'bytes', 'unitprice'], in_well: false,
+		});
+	
+	}
 	this.on_view_form_created = on_view_form_created;
 	this.on_after_scroll = on_after_scroll;
 	this.show_invoice = show_invoice;
 	this.set_media_type = set_media_type;
+	this.on_edit_form_created = on_edit_form_created;
+	this.on_edit_form_shown = on_edit_form_shown;
 }
 
 task.events.events15 = new Events15();
 
 function Events16() { // demo.journals.invoices 
 
-	// /asdjsakdjsdsadsad
 	function on_view_form_created(item) {
 		item.invoice_table.master_applies = false;
-		set_paid_btn(item);
+		//set_paid_btn(item);
+	
+		item.table_options = item.table_options || {};
+	
+		item.table_options.on_get_table_context_menu = function(dbtable, rec_no) {		
+			var items_test = dbtable.get_default_menu_items(rec_no);
+	
+			items_test.splice(1, 0, {
+				id: 'duplicate',
+				text: 'Duplicate Record',
+				icon: 'files',
+				action: function() {
+					//duplicate_record(item, rec_no);
+					item.toast('Row duplicated!', 'success');
+				}
+			});
+	
+			return items_test;
+		};
+	
+		item.table_options.drag_columns = true;
 	}
 	
 	function set_paid_btn(item) {
@@ -548,11 +662,21 @@ function Events16() { // demo.journals.invoices
 	}
 	
 	function on_edit_form_created(item) {
+		let custom_title = '';
 		item.read_only = item.paid.value;
-		item.edit_form.find('.form-footer').remove();
+		//item.edit_form.find('.form-footer').remove();
 	
-		item.customer.enable_typeahead = true;
-		item.customer.lookup_search_fields = ['firstname', 'lastname', 'email'];
+		if (item.is_new()) {
+			custom_title = 'New Invoice';
+		}   else {
+			if (item.paid.value) {
+				custom_title = 'Invoice preview - #' + item.id.value + ' PAID';
+			} else {
+				custom_title = 'Invoice preview - #' + item.id.value;
+			}
+		}
+	
+		item.edit_options.title = custom_title;
 	}
 	
 	function on_field_get_text(field) {
@@ -573,19 +697,18 @@ function Events16() { // demo.journals.invoices
 				return '<i class="bi bi-check2-square"></i>';
 			}
 		}
+	
+		if (field.field_name === 'customer' && field.value) {
+			return '<span class="chip theme-success">' + field.owner.firstname.lookup_text + ' ' + field.lookup_text + '</span>'
+		}
 	}
 	
 	function on_field_changed(field, lookup_item) {
 		let item = field.owner;
-	
 		if (field.field_name === 'taxrate') {
 			item.apply(function(res) {
 				item.refresh_record();
 			});
-		}
-	
-		if (field.field_name === 'customer' && lookup_item) {
-			field.lookup_value = lookup_item.firstname.value + ' ' + lookup_item.lastname.value;
 		}
 	}
 	
@@ -639,9 +762,17 @@ function Events17() { // demo.details.invoice_table
 			calc_track(item);
 		}
 	}
+	
+	
+	function on_field_select_value(field, lookup_item) {
+		if (field.field_name === 'track' && lookup_item) {
+			lookup_item.set_where({active_track: true});
+		}
+	}
 	this.on_view_form_created = on_view_form_created;
 	this.calc_track = calc_track;
 	this.on_field_changed = on_field_changed;
+	this.on_field_select_value = on_field_select_value;
 }
 
 task.events.events17 = new Events17();

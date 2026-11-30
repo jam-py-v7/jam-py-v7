@@ -101,7 +101,7 @@ API
 import base64
 import json as _json
 from datetime import datetime
-from hashlib import sha1 as _default_hash
+from hashlib import sha256 as _default_hash
 from hmac import compare_digest
 from hmac import new as hmac
 from numbers import Number

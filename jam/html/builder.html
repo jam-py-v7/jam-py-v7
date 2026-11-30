@@ -61,7 +61,8 @@
 									class="btn btn-sm btn-outline-secondary dropdown-toggle"
 									data-bs-toggle="dropdown" aria-expanded="false"
 									aria-label="Inspector options">
-								<i class="bi bi-box-arrow-up-right me-1"></i>&nbsp; Actions
+								<i class="bi bi-box-arrow-up-right me-1"></i>&nbsp; 
+								<span class="d-none d-md-inline ms-1">Actions</span>
 							</button>
 							<ul id="builder-inspector-options-menu"
 								class="dropdown-menu dropdown-menu-end shadow-sm builder-inspector-options-menu">
@@ -71,7 +72,8 @@
                         <div class="dropdown">
                             <button id="builder-recent-btn" class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button"
                                     data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-clock-history me-1"></i>Recent
+                                <i class="bi bi-clock-history me-1"></i>
+								<span class="d-none d-md-inline ms-1">Recent</span>
                             </button>
                             <ul id="builder-recent-menu" class="dropdown-menu dropdown-menu-end shadow-sm builder-recent-menu">
                                 <li><span class="dropdown-item-text text-body-secondary small">No recent objects</span></li>
@@ -81,7 +83,8 @@
                             <i class="bi bi-command me-1"></i>Ctrl+K Command palette
                         </span>-->
 						<button id="command_palete_btn" type="button" class="btn btn-outline-secondary">
-							<i class="bi bi-command me-1"></i>Ctrl+K Command palette
+							<i class="bi bi-command me-1"></i>
+							<span class="d-none d-md-inline ms-1">Ctrl+K Command palette</span>
 						</button>
                     </div>
                 </div>
@@ -184,9 +187,10 @@
                                     <span id="error-info" class="text-danger fs-5 fw-bold"></span>
                                 </div>
                                 <div>
-                                    <button type="button" id="monaco-btn" class="btn btn-outline-secondary"><i class="bi bi-search"></i> monaco_shortcuts<small class="muted">&nbsp;[Alt+U]</small></button>
-                                    <button type="button" id="find-btn" class="btn btn-outline-secondary"><i class="bi bi-search"></i> find_in_task<small class="muted">&nbsp;[Alt+F]</small></button>
-                                    <button type="button" id="ok-btn" class="btn btn-primary"><i class="bi bi-check-lg"></i> OK<small class="muted">&nbsp;[Ctrl+S]</small></button>
+									<button type="button" class="btn btn-outline-secondary d-md-none" onclick="hideLeftBox()"><i class="bi-layout-sidebar"></i></button>
+                                    <button type="button" id="monaco-btn" class="btn btn-outline-secondary"><i class="bi bi-search"></i><span class="d-none d-md-inline ms-1">&nbsp; monaco_shortcuts<small class="muted">&nbsp;[Alt+U]</small></span></button>
+                                    <button type="button" id="find-btn" class="btn btn-outline-secondary"><i class="bi-search"></i>&nbsp; find_in_task<small class="muted">&nbsp;[Alt+F]</small></button>
+                                    <button type="button" id="ok-btn" class="btn btn-primary"><i class="bi bi-check-lg"></i>&nbsp; OK<small class="muted">&nbsp;[Ctrl+S]</small></button>
                                 </div>
                             </div>
                         </div>
@@ -718,6 +722,12 @@
                 task.ID = 0; task.load();
               });
         </script>
+		
+		<script>
+			function hideLeftBox() {
+				$('#left-box').toggle();
+			}
+		</script
 
     </body>
 </html>

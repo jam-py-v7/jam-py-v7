@@ -3,37 +3,6 @@ import datetime
 
 from ..common import consts, error_message, json_defaul_handler
 from ..common import to_bytes, to_str
-
-'''class WhereCondition(object):
-    def __init__(self, db):
-        self.db = db
-        self.queries = []
-        self.params = []
-
-    @property
-    def next_literal(self):
-        return self.db.value_literal(len(self.params) + 1)
-
-    def add(self, query, param=None):
-        self.queries.append(query)
-        if not param is None:
-            self.params.append(param)
-
-    def add_or(self, query, param):
-        self.queries.append(query)
-        self.params += param
-
-    @property
-    def where_query(self):
-        result = ' AND '.join(self.queries)
-        if result:
-            result = ' WHERE ' + result
-        return result, self.params
-
-    @property
-    def or_query(self):
-        result = ' OR '.join(self.queries)
-        return '(%s)' % result, self.params'''
         
 class WhereCondition(object):
     def __init__(self, db):
@@ -181,8 +150,13 @@ class AbstractDB(object):
     def insert_query(self, pk_field):
         return 'INSERT INTO "%s" (%s) VALUES (%s)'
 
+    #def db_field(self, field):
+    #    if not field.master_field and not field.calculated:
+    #        return True
+    
+    #new empty calc field fix
     def db_field(self, field):
-        if not field.master_field and not field.calculated:
+        if not field.master_field and not field.calculated and not field.empty_calculated:
             return True
 
     def normalize_table_name(self, table_name):
@@ -526,7 +500,7 @@ class AbstractDB(object):
                 sql.append(self.identifier_case('count(*)'))
             elif field.master_field:
                 pass
-            elif field.calculated:
+            elif field.calculated or field.empty_calculated:
                 pass
             else:
                 field_sql = '%s."%s"' % (self.table_alias(item), field.db_field_name)
@@ -575,7 +549,7 @@ class AbstractDB(object):
                 sql.append(self.identifier_case('count(*)'))
             elif field.master_field:
                 pass
-            elif field.calculated:
+            elif field.calculated or field.empty_calculated:
                 pass
             else:
                 field_sql = '%s."%s"' % (self.table_alias(item), field.db_field_name)
@@ -599,15 +573,14 @@ class AbstractDB(object):
                     if funcs:
                         func = functions.get(field.field_name.upper())
                     if func:
-                        field_sql = '%s(%s) %s "%s"' % (func.upper(), field_sql, self.FIELD_AS, field_alias)
+                        field_sql = '%s(%s) %s "%s"' % (func.upper(), field_sql, field_alias)
                     else:
                         field_sql = '%s %s %s' % (field_sql, self.FIELD_AS, field_alias)
                     sql.append(field_sql)
         sql = ', '.join(sql)
         return sql
 
-    def add_join_no(self, result, joins, item, field):
-        print(getattr(self, "db_type", ""))
+    def add_join(self, result, joins, item, field):
         alias = self.lookup_table_alias(item, field)
         cur_field = field
         if field.master_field:
@@ -623,43 +596,8 @@ class AbstractDB(object):
             ))
             joins[alias] = True
 
-    def add_join(self, result, joins, item, field):
-        alias = self.lookup_table_alias(item, field)
-
-        cur_field = field
-        if field.master_field:
-            cur_field = field.master_field
-
-        if not joins.get(alias):
-            primary_key_field_name = (
-                field.lookup_item._primary_key_db_field_name
-            )
-
-            join_clause = '%s ON %s."%s" = %s."%s"' % (
-                self.LEFT_OUTER_JOIN % (
-                    field.lookup_item.table_name,
-                    self.lookup_table_alias(item, field)
-                ),
-                self.table_alias(item),
-                cur_field.db_field_name,
-                self.lookup_table_alias(item, field),
-                primary_key_field_name
-            )
-
-            if getattr(self, 'db_type', None) == 10:
-                # Microsoft Access requires nested JOIN expressions.
-                if result:
-                    previous = result.pop(0)
-                    result.append('(%s %s)' % (previous, join_clause))
-                else:
-                    result.append(join_clause)
-            else:
-                result.append(join_clause)
-
-            joins[alias] = True
-
-
     def add_join1(self, result, joins, item, field):
+        self.add_join(result, joins, item, field)
         alias = self.lookup_table_alias1(item, field)
         if not joins.get(alias):
             primary_key_field_name = field.lookup_item1._primary_key_db_field_name
@@ -673,6 +611,8 @@ class AbstractDB(object):
             joins[alias] = True
 
     def add_join2(self, result, joins, item, field):
+        self.add_join(result, joins, item, field)
+        self.add_join1(result, joins, item, field)
         alias = self.lookup_table_alias2(item, field)
         if not joins.get(alias):
             primary_key_field_name = field.lookup_item2._primary_key_db_field_name
@@ -783,13 +723,27 @@ class AbstractDB(object):
     def get_condition(self, item, conditions, field, filter_type, value):
         esc_char = '/'
         cond_field_name = '%s."%s"' % (self.table_alias(item), field.db_field_name)
-        if filter_type > consts.FILTER_CONTAINS:
-            if field.lookup_item:
-                if field.lookup_item1:
-                    cond_field_name = '%s."%s"' % (self.lookup_table_alias1(item, field), field.lookup_db_field1)
+        if field.lookup_item:
+            if field.lookup_field2:
+                # join filter upgrade / table search lookup display field
+                if filter_type in (consts.FILTER_IN, consts.FILTER_NOT_IN, consts.FILTER_EQ):
+                    cond_field_name = '%s."%s"' % (self.lookup_table_alias2(item, field), field.lookup_item._primary_key_db_field_name)
                 else:
-                    if field.data_type == consts.KEYS:
-                        cond_field_name = '%s."%s"' % (self.table_alias(item), field.db_field_name)
+                    cond_field_name = '%s."%s"' % (self.lookup_table_alias2(item, field), field.lookup_db_field2)
+            elif field.lookup_field1:
+                # join filter upgrade / table search lookup display field
+                if filter_type in (consts.FILTER_IN, consts.FILTER_NOT_IN, consts.FILTER_EQ):
+                    cond_field_name = '%s."%s"' % (self.lookup_table_alias1(item, field), field.lookup_item1._primary_key_db_field_name)
+                else:
+                    cond_field_name = '%s."%s"' % (self.lookup_table_alias1(item, field), field.lookup_db_field1)
+            else:
+                if field.data_type == consts.KEYS:
+                    cond_field_name = '%s."%s"' % (self.table_alias(item), field.db_field_name)
+                elif field.lookup_field == field.lookup_item._primary_key or field.lookup_field == field.lookup_item._primary_key_db_field_name:
+                    cond_field_name = '%s."%s"' % (self.table_alias(item), field.db_field_name)
+                else:
+                    if filter_type in (consts.FILTER_IN, consts.FILTER_NOT_IN, consts.FILTER_EQ):
+                        cond_field_name = '%s."%s"' % (self.lookup_table_alias(item, field), field.lookup_item._primary_key_db_field_name)
                     else:
                         cond_field_name = '%s."%s"' % (self.lookup_table_alias(item, field), field.lookup_db_field)
         if filter_type > consts.FILTER_CONTAINS_ALL:
@@ -814,10 +768,16 @@ class AbstractDB(object):
                 value = self.convert_field_value(field, value)
                 value, esc_found = self.escape_search(value, esc_char)
                 if field.lookup_item:
-                    if field.lookup_item1:
+                    if field.lookup_field2:
+                        # join filter upgrade / table search lookup display field
+                        cond_field_name = '%s."%s"' % (self.lookup_table_alias2(item, field), field.lookup_db_field2)
+                    elif field.lookup_field1:
+                        # join filter upgrade / table search lookup display field
                         cond_field_name = '%s."%s"' % (self.lookup_table_alias1(item, field), field.lookup_db_field1)
                     else:
                         if field.data_type == consts.KEYS:
+                            cond_field_name = '%s."%s"' % (self.table_alias(item), field.db_field_name)
+                        elif field.lookup_field == field.lookup_item._primary_key:
                             cond_field_name = '%s."%s"' % (self.table_alias(item), field.db_field_name)
                         else:
                             cond_field_name = '%s."%s"' % (self.lookup_table_alias(item, field), field.lookup_db_field)
@@ -857,44 +817,6 @@ class AbstractDB(object):
             conditions.add('%s."%s" = %s' % \
                 (self.table_alias(item), item._master_rec_id_db_field_name,
                 conditions.next_literal), query.master_rec_id)
-
-    '''def where_clause(self, item, query, or_clause=False):
-        conditions = WhereCondition(self)
-        if or_clause:
-            filters = query
-        else:
-            filters = query.filters
-            if item.master:
-                self.add_master_conditions(item, conditions, query)
-        deleted_in_filters = False
-        if filters:
-            for f in filters:
-                if type(f[0]) == list:
-                    query, param = self.where_clause(item, f, True)
-                    conditions.add_or(query, param)
-                else:
-                    field_name, filter_type, value = f
-                    if not value is None:
-                        field = item._field_by_name(field_name)
-                        if field_name == item._deleted_flag:
-                            deleted_in_filters = True
-                        if filter_type == consts.FILTER_CONTAINS_ALL:
-                            values = value.split()
-                            for val in values:
-                                query, param = self.get_condition(item, conditions, field, consts.FILTER_CONTAINS, val)
-                                conditions.add(query, param)
-                        elif filter_type in [consts.FILTER_IN, consts.FILTER_NOT_IN] and \
-                            type(value) in [tuple, list] and len(value) == 0:
-                            conditions.add('%s."%s" IN (NULL)' % (self.table_alias(item), item._primary_key_db_field_name))
-                        else:
-                            query, param = self.get_condition(item, conditions, field, filter_type, value)
-                            conditions.add(query, param)
-        if or_clause:
-            return conditions.or_query
-        else:
-            if not deleted_in_filters and item._deleted_flag:
-                conditions.add('%s."%s" = 0' % (self.table_alias(item), item._deleted_flag_db_field_name))
-            return conditions.where_query'''
     
     #new code
     def where_clause(self, item, query, or_clause=False):
@@ -910,6 +832,8 @@ class AbstractDB(object):
             for f in filters:
                 if type(f[0]) == list:
                     sub_query, param = self.where_clause(item, f, True)
+                    #or op fix
+                    #sub_query, param = self.where_clause(item, f[0], True)
                     # GUARD: Only add sub_query if it contains actual SQL criteria
                     if sub_query and sub_query != '()':
                         conditions.add_or(sub_query, param)
@@ -944,7 +868,8 @@ class AbstractDB(object):
                             q_str, param = self.get_condition(item, conditions, field, filter_type, value)
                             conditions.add(q_str, param)
         if or_clause:
-            return conditions.or_query
+            sql, param = conditions.or_query
+            return sql, param
         else:
             if not deleted_in_filters and item._deleted_flag:
                 conditions.add('%s."%s" = 0' % (self.table_alias(item), item._deleted_flag_db_field_name))
@@ -986,7 +911,11 @@ class AbstractDB(object):
     def order_clause(self, item, query):
         limit = query.limit
         if limit and not query.order and item._primary_key:
-            query.order = [[item._primary_key, False]]
+            pk_field = item._field_by_name(item._primary_key)
+            if pk_field:
+                query.order = [[pk_field.field_name, False]]
+            else:
+                query.order = [[item._primary_key, False]]
         if query.funcs and not query.group_by:
             return ''
         funcs = query.funcs

@@ -225,7 +225,13 @@ class ServerDataset(Dataset):
                 dataset = self.copy(filters=False, details=False, handlers=False)
             dataset.log_changes = False
             dataset.open(expanded=query_data.expanded, fields=query_data.fields, open_empty=True)
-            dataset._dataset = result
+            padded_result = []
+            if result:
+                for row in result:
+                    while len(row) < dataset._record_info_index:
+                        row.append(None)
+                    padded_result.append(row)
+            dataset._dataset = padded_result
             dataset.first();
         return dataset
 
@@ -706,6 +712,8 @@ class AbstractServerTask(AbstrTask):
         item.module_name = item.get_module_name()
         item_module = type(sys)(item.module_name)
         item_module.__dict__['task'] = self
+        item_module.__dict__['item'] = item
+        item_module.__dict__[item.item_name] = item
         sys.modules[item.module_name] = item_module
 
         item.task.modules.append(item.module_name)

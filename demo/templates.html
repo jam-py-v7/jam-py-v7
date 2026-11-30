@@ -1,4 +1,3 @@
-
 <div class="default-top-view">
     <div class="form-header">
         <button id="new-btn" class="btn btn-secondary" type="button">
@@ -7,14 +6,11 @@
         <button id="edit-btn" class="btn btn-secondary" type="button">
             <i class="bi-pencil-square"></i> Edit
         </button>
-        <div id="report-btn" class="btn dropdown">
-            <a class="btn btn-secondary dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                <i class="bi bi-printer"></i> 
-                Reports
-            </a>
-            <ul class="dropdown-menu">
-            </ul>
-        </div>            
+        <button id="report-btn" class="btn-solid theme-secondary" type="button" data-bs-toggle="menu" aria-expanded="false">
+            <i class="bi bi-printer"></i> Reports
+        </button>
+        <div class="menu"></div>
+
         <button id="delete-btn" class="btn btn-danger" type="button">
             <i class="bi-trash"></i> Delete<small class="muted">&nbsp;[Ctrl+Del]</small>
         </button>
@@ -31,17 +27,13 @@
         <div class="view-detail"></div>
     </div>
     <div class="form-footer">
-        <div id="report-btn" class="btn dropdown dropup">
-            <a class="btn btn-secondary dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                <i class="bi bi-printer"></i> 
-                Reports
-            </a>
-            <ul class="dropdown-menu">
-            </ul>
-        </div>            
         <button id="delete-btn" class="btn btn-danger" type="button">
             <i class="bi-trash"></i> Delete<small class="muted">&nbsp;[Ctrl+Del]</small>
         </button>
+        <button id="report-btn" class="btn-solid theme-secondary" type="button" data-bs-toggle="menu" aria-expanded="false">
+            <i class="bi bi-printer"></i> Reports
+        </button>
+        <div class="menu"></div>
         <button id="edit-btn" class="btn btn-secondary" type="button">
             <i class="bi-pencil-square"></i> Edit
         </button>
@@ -120,11 +112,11 @@
 <div class="dashboard-view">
     <div class="container">
         <div class="row">
-            <div class="col-lg-6">                
+            <div class="lg:col-6">                
                 <canvas id="cutomers-canvas"></canvas>                
                 <div id="customer-table"></div>
             </div>                            
-            <div class="col-lg-6">                        
+            <div class="lg:col-6">                        
                 <canvas id="tracks-canvas"></canvas>
                 <div id="tracks-table"></div>
             </div>                
@@ -132,43 +124,87 @@
     </div>
 </div>
 
-<div class="tracks-edit">
-    <div class="container-fluid form-body">
-        <div class="row mb-3">
-            <div id="edit-top" class="col-12 edit-border"></div>
-        </div>
-        <div class="row">
-            <div id="edit-left" class="col-md-6 edit-border"></div>
-            <div id="edit-right" class="col-md-6 edit-border"></div>
-        </div>
+<div class="customers-view">
+    <div class="form-header">
+        <button id="new-btn" class="btn btn-secondary" type="button">
+            <i class="bi-plus-square"></i> New<small class="muted">&nbsp;[Ctrl+Ins]</small>
+        </button>
+        <button id="edit-btn" class="btn btn-secondary" type="button">
+            <i class="bi-pencil-square"></i> Edit
+        </button>
+        <button id="report-btn" class="btn-solid theme-secondary" type="button" data-bs-toggle="menu" aria-expanded="false">
+            <i class="bi bi-printer"></i> Reports
+        </button>
+        <div class="menu"></div>
+
+        <button id="delete-btn" class="btn btn-danger" type="button">
+            <i class="bi-trash"></i> Delete<small class="muted">&nbsp;[Ctrl+Del]</small>
+        </button>
     </div>
-    <div class="form-footer">
-        <button type="button" id="ok-btn" class="btn btn-primary">
-            <i class="bi bi-check-square"></i> OK<small class="muted">&nbsp;[Ctrl+Enter]</small>
-        </button>
-        <button type="button" id="cancel-btn" class="btn btn-secondary">
-            <i class="bi bi-x-square"></i> Cancel
-        </button>
+    <div class="card-body form-body">
+        <div class="view-table"></div>
+        <div class="view-detail"></div>
     </div>
 </div>
 
-<div class="customers-edit">
-    <div class="form-header">            
-        <button type="button" id="ok-btn" class="btn btn-primary">
-            <i class="bi bi-check-square"></i> OK<small class="muted">&nbsp;[Ctrl+Enter]</small>
+
+<!-- <div class="tracks-edit">
+    <div class="container-fluid form-body">
+        <div class="row mb-3">
+            <div id="edit-top" class="col-12 md:col-5"></div>
+        </div>
+        <div class="row">
+            <div id="edit-left" class="col-12 md:col-5"></div>
+            <div id="edit-right" class="col-12 md:col-5"></div>
+        </div>
+    </div>
+</div> -->
+
+<div class="tracks-edit">
+    <div class="form-header">
+        <button type="button" id="ok-btn" class="btn-solid theme-primary">
+            <i class="bi bi-check-square"></i>&nbsp; Save
         </button>
-        <button type="button" id="cancel-btn" class="btn btn-secondary">
-            <i class="bi bi-x-square"></i> Cancel
-        </button>
-        <button type="button" id="prev-btn" class="btn btn-secondary">
-            <i class="bi bi-chevron-left"></i>
-        </button>
-        <button type="button" id="next-btn" class="btn btn-secondary">
-            <i class="bi bi-chevron-right"></i>
+        <button type="button" id="cancel-btn" class="btn-solid theme-secondary">
+            <i class="bi bi-x-square"></i>&nbsp; Cancel
         </button>
     </div>
-    <div class="form-body">
-        <div class="edit-body"></div>
-        <div class="edit-detail"></div>
+    <div class="container-fluid form-body">
+
+        <!-- General Information -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h6 class="mb-0">General Information</h6>
+                    </div>
+                    <div class="card-body row">
+                        <div id="edit-top" class="col-12 md:col-12"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Track and Technical Information -->
+        <div class="row g-3">
+
+            <div class="col-12 md:col-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h6 class="mb-0">Track Info</h6>
+                    </div>
+                    <div id="edit-left" class="card-body row"></div>
+                </div>
+            </div>
+
+            <div class="col-12 md:col-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h6 class="mb-0">Technical Info</h6>
+                    </div>
+                    <div id="edit-right" class="card-body row"></div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>

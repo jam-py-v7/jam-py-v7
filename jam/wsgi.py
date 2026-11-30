@@ -83,7 +83,8 @@ class JamRequest(Request):
             if consts.SAFE_MODE and task.timeout:
                 expires = time.time() + task.timeout
                 cookie.modified = True
-            cookie.save_cookie(response, key=self.session_key, session_expires=expires, httponly=True, samesite='Lax')
+            secure = self.environ.get('wsgi.url_scheme') == 'https'
+            cookie.save_cookie(response, key=self.session_key, session_expires=expires, max_age=task.timeout if (consts.SAFE_MODE and task and task.timeout) else 12 * 60 * 60, httponly=True, samesite='Lax', secure=secure)
 
 def create_application(from_file=None, load_task=False, testing=False):
     if from_file:
@@ -161,7 +162,7 @@ class App(object):
             '/': self.work_dir,
             '/jam/': self.jam_dir
         }
-        self.fileserver = SharedDataMiddleware(None, self.application_files, cache_timeout=1)
+        self.fileserver = SharedDataMiddleware(lambda environ, start_response: NotFound()(environ, start_response), self.application_files, cache_timeout=1)
         consts.app = self
         self.log = JamLogger(self)
         create_admin(self)
@@ -403,6 +404,7 @@ class App(object):
         if consts.COMPRESSED_JS and ext and ext in ['.js', '.css'] and file_name != 'project.css':
             min_file_name = base + '.min' + ext
             environ['PATH_INFO'] = environ['PATH_INFO'].replace(file_name, min_file_name)
+        # Just return the fileserver directly which handles the path resolution
         return self.fileserver
 
     def on_jam_file(self, request, environ, file_name):
@@ -770,6 +772,12 @@ class App(object):
     def server_func(self, obj, func_name, params):
         result = None
         error = ''
+
+        # Security: Check if the function is explicitly registered for client access
+        client_funcs = getattr(obj, '_client_server_funcs', set())
+        if func_name not in client_funcs:
+            raise Exception('item: %s access to server function %s is restricted' % (obj.item_name, func_name))
+
         func = getattr(obj, func_name)
         if func:
             result = func(obj, *params)
@@ -794,6 +802,9 @@ class App(object):
                     if self.under_maintenance:
                         status = consts.UNDER_MAINTAINANCE
                     elif self.task.on_ext_request:
+                        if not self.check_session(request, self.task):
+                            r['result'] = {'status': consts.PROJECT_NOT_LOGGED, 'data': None, 'modification': consts.MODIFICATION}
+                            return self.create_post_response(request, r)
                         status = consts.RESPONSE
                         self._busy += 1
                         try:
@@ -805,12 +816,14 @@ class App(object):
                     r['result'] = {'status': status, 'data': data, 'modification': consts.MODIFICATION}
                 except AbortException as e:
                     traceback.print_exc()
-                    r['result'] = {'data': [None, error_message(e)]}
-                    r['error'] = error_message(e)
+                    err_msg = error_message(e)
+                    r['result'] = {'data': [None, err_msg]}
+                    r['error'] = err_msg
                 except Exception as e:
                     traceback.print_exc()
-                    r['result'] = {'data': [None, error_message(e)]}
-                    r['error'] = error_message(e)
+                    err_msg = error_message(e)
+                    r['result'] = {'data': [None, err_msg]}
+                    r['error'] = err_msg
             else:
                 r['result'] = {'status': self.state, 'data': None, 'modification': None}
             return self.create_post_response(request, r)
@@ -844,11 +857,17 @@ class App(object):
                         ext = ext.lower()
                         upload_result = None
                         if task.on_upload:
-                             upload_result = task.on_upload(task, path, file_name, f)
-                        if upload_result:
-                            path, file_name = upload_result
-                            r['result']['data'] = {'file_name': file_name, 'path': path}
-                        else:
+                            upload_result = task.on_upload(task, path, file_name, f)
+                            if upload_result:
+                                path, file_name = upload_result
+                                file_name = secure_filename(file_name)
+                                file_name = file_name.replace('?', '')
+                                full_path = os.path.realpath(os.path.join(to_str(self.work_dir, 'utf-8'), path, file_name))
+                                if not full_path.startswith(os.path.realpath(to_str(self.work_dir, 'utf-8')) + os.sep):
+                                    r['error'] = 'Invalid upload path traversal'
+                                else:
+                                    r['result']['data'] = {'file_name': file_name, 'path': path}
+                        if not upload_result:
                             if item_id != -1 and field_id != -1:
                                 item = task.item_by_ID(item_id)
                                 field = item.field_by_ID(field_id)

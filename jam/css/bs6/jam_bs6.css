@@ -4,14 +4,36 @@ html {
 
 /* Reduce dialog open transition so visibility:hidden window is imperceptible
    before on_edit_form_shown callbacks finish and content is revealed. */
-dialog.jam-modal {
-    --bs-dialog-transition-duration: 0.05s;
-    /* Center short forms; scroll tall forms internally while header stays reachable. */
-    position: fixed !important;
-    inset: 0 !important;
-    margin: auto !important;
-    max-height: calc(100dvh - 4rem) !important;
-    overflow-y: auto !important;
+/* Alert stack styling */
+.alert-stack {
+    position: fixed;
+    z-index: 1080;
+    pointer-events: none;
+    max-width: 420px;
+    width: 100%;
+}
+
+.alert-stack > .alert {
+    pointer-events: auto;
+    margin-bottom: 0.5rem;
+}
+
+dialog.jam-modal > .alert-stack {
+    position: fixed;
+    z-index: 1080;
+    pointer-events: none;
+    max-width: 420px;
+    width: 420px;
+    top: 1rem;
+    right: 1rem;
+    left: auto;
+    transform: none;
+    margin: 0;
+}
+
+dialog.jam-modal > .alert-stack > .alert {
+    pointer-events: auto;
+    margin-bottom: 0.5rem;
 }
 
 /* Bootstrap 6 compatibility utilities */
@@ -521,6 +543,19 @@ form.input-form {
     pointer-events: none;
 }
 
+/* Inside a <dialog> the stack must be absolute so it overlays dialog content
+   within the top-layer stacking context, not relative to the viewport. */
+dialog > .alert-stack {
+    position: fixed;
+    z-index: 3000 !important;
+    width: 420px;
+    max-width: calc(100vw - 2rem);
+    top: 1rem;
+    right: 1rem;
+    left: auto;
+    margin: 0;
+}
+
 .alert-stack .alert {
     pointer-events: auto;
 }
@@ -534,7 +569,8 @@ dialog.jam-modal {
 }
 
 .alert-absolute {
-	z-index: 3000 !important;
+    position: relative;
+    z-index: 3000 !important;
     display: flex;
     align-items: flex-start;
     min-width: 0;
@@ -867,6 +903,7 @@ dialog.jam-modal {
     background-color: #ffffff !important;
     color: #212529 !important;
     opacity: 1 !important;
+	--bs-dialog-transition-duration: 0.05s; /*modal form duration time*/
 }
 
 [data-bs-theme="dark"] dialog.jam-modal {
@@ -1027,5 +1064,25 @@ dialog.jam-modal::backdrop {
     float: left;
     margin-right: auto !important;
 }
+
+.jam-modal-skeleton {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 1.25rem;
+    background: var(--bs-body-bg, #fff);
+    color: var(--bs-body-color, #212529);
+    box-sizing: border-box;
+    z-index: 10;
+    overflow: hidden;
+}
+
+[data-bs-theme="dark"] .jam-modal-skeleton {
+    background: var(--bs-body-bg, #212529);
+    color: var(--bs-body-color, #f8f9fa);
+}
+
 
 

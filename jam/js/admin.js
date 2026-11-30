@@ -81,7 +81,7 @@ function Events0() { // app_builder
 		});
 	}
 	
-	function on_page_loaded(task)  {
+	function on_page_loaded(task) {
 		var items,
 			error,
 			fields;
@@ -247,10 +247,11 @@ function Events0() { // app_builder
 			// Clear dynamic pixel heights set by jQuery/Jam.py
 			task.tree_panel.css({'height': '', 'min-height': '', 'max-height': ''});
 			task.right_panel.css({'height': '', 'min-height': '', 'max-height': ''});
+			task.left_panel.css({'padding-top': '20px !imporant'});
 			if (task.btns_panel) task.btns_panel.css({'height': '', 'min-height': '', 'max-height': ''});
 			dbtree.css({'height': '', 'min-height': '', 'max-height': ''});
 			dbtree.show();
-			return; // Exit early to prevent layout thrashing
+			return;
 		}
 	
 		if (task.tree_panel.outerHeight(true) !== height) {
@@ -266,15 +267,38 @@ function Events0() { // app_builder
 	
 	function resize_item(task, height) {
 		var dbtable = $('#center-panel .dbtable'),
-			footer_height = $('#center-panel .form-footer').outerHeight(true),
+			footer = $('#center-panel .form-footer:visible'),
+			footer_height = footer.length ? footer.outerHeight(true) : 0,
+			panel_height = height || task.center_panel.height(),
+			target_height,
 			table;
+	
 		$('#center-panel .form-header').hide();
-		if (dbtable.length) {
+	
+		if (dbtable.length && panel_height > 0) {
 			table = dbtable.data('dbtable');
-			if (table.height() !== height - footer_height) {
-				table.height(height - footer_height - 20);
+			target_height = Math.max(panel_height - footer_height - 10, 200);
+			if (table && table.height() !== target_height) {
+				table.height(target_height);
 			}
 		}
+		/*var dbtable = $('#center-panel .dbtable'),
+			footer = $('#center-panel .form-footer:visible'),
+			footer_height = footer.length ? footer.outerHeight(true) : 45,
+			panel_height = height || $('#center-panel').innerHeight(),
+			target_height,
+			table;
+	
+		$('#center-panel .form-header').hide();
+	
+		if (dbtable.length && panel_height > 0) {
+			table = dbtable.data('dbtable');
+			// Subtract 20px top padding + footer height + 10px breathing room
+			target_height = Math.max(panel_height - footer_height - 20, 200);
+			if (table && table.height() !== target_height) {
+				table.height(target_height);
+			}
+		}*/
 	}
 	
 	function resize_editor(task, height) {
@@ -489,6 +513,8 @@ function Events0() { // app_builder
 			item.view_form.find("#select-btn").hide()
 			table_height = task.center_panel.height() - 104;
 			// item.view_form.find("#title-right").addClass('admin-task-info');
+			var panel_h = task.center_panel.height() || ($(window).height() - 60);
+			table_height = Math.max(panel_h - 104, 200);
 			update_task_info(task);
 		}
 	
@@ -530,6 +556,7 @@ function Events0() { // app_builder
 		open_item(item);
 		create_print_btns(item);
 		translate_btns(item.view_form.find('.form-footer'));
+	
 		return true;
 	}
 	
@@ -770,7 +797,8 @@ function Events0() { // app_builder
 	
 	function prepare_files(task) {
 		if (task.server('prepare_files')) {
-			task.alert('Files generated')
+			task.alert('Files generated');
+			task.message('Files generated');
 		}
 	}
 	
@@ -3922,7 +3950,7 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 	}, true);
 	
 	function show_tab(task, tag) {
-		$('ul#task-tabs li button').removeClass('active');
+		/*$('ul#task-tabs li button').removeClass('active');
 		$('ul#task-tabs li button#' + tag).addClass('active');
 		if (tag === 'admin') {
 			$('#tab-content #code-editor').hide();
@@ -3935,11 +3963,29 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 		task.resize_elements(task);
 		if (tag !== 'admin') {
 			select_editor(task, tag);
+		}*/
+	
+		$('ul#task-tabs li button').removeClass('active');
+		$('ul#task-tabs li button#' + tag).addClass('active');
+	
+		if (tag === 'admin') {
+			$('#tab-content #code-editor').hide();
+			$('#tab-content #admin').show();
+			task.resize_elements(task);
+		} else {
+			$('#tab-content #admin').hide();
+			$('#tab-content #code-editor').show();
+			
+			// 1. Build/attach model and info-tabs DOM first
+			select_editor(task, tag);
+			
+			// 2. Measure and lock heights AFTER all tab DOM elements are created and visible
+			task.resize_elements(task);
 		}
 	}
 	
 	function show_editor(task, info) {
-		var tag = info.tag;
+		/*var tag = info.tag;
 		if (task.tabs[tag]) {
 			show_tab(task, tag);
 		}
@@ -3947,6 +3993,22 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 			$('ul#task-tabs').append(
 				'<li class="nav-item" role="editortab">' +
 					'<button class="nav-link active" id="' + tag + '" data-bs-toggle="tab" type="button" role="tab">' +
+						'<span> ' + info.name + ' </span><i class="bi bi-x-lg close-editor-btn ms-1"></i>' +
+					'</button>' +
+				'</li>'
+			);
+			task.tabs[tag] = info;
+			show_tab(task, tag);
+		}*/
+	
+		var tag = info.tag;
+		if (task.tabs[tag]) {
+			show_tab(task, tag);
+		} else {
+			// Removed data-bs-toggle="tab" so Bootstrap does not override tab switching/focus
+			$('ul#task-tabs').append(
+				'<li class="nav-item" role="editortab">' +
+					'<button class="nav-link active" id="' + tag + '" type="button" role="tab">' +
 						'<span> ' + info.name + ' </span><i class="bi bi-x-lg close-editor-btn ms-1"></i>' +
 					'</button>' +
 				'</li>'
@@ -4006,14 +4068,42 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 	
 	
 	function do_init_editor(task) {
-		let theme = getAceTheme(task.sys_params.f_ace_theme.value);
-	
+		/*let theme = getAceTheme(task.sys_params.f_ace_theme.value);
 		task.editor = monaco.editor.create(document.getElementById("editor"), {
 			value: "",
 			language: "plaintext",
 			theme: theme,
 			automaticLayout: true
+		});*/
+	
+		let theme = getAceTheme(task.sys_params.f_ace_theme.value);
+	
+		const editorBox = document.getElementById("editor-box");
+		const editorEl = document.getElementById("editor");
+	
+		editorBox.style.display = "flex";
+		editorBox.style.flexDirection = "column";
+		editorBox.style.overflow = "hidden";
+	
+		editorEl.style.flex = "1 1 auto";
+		editorEl.style.minHeight = "0";
+		editorEl.style.width = "100%";
+	
+		task.editor = monaco.editor.create(editorEl, {
+			value: "",
+			language: "plaintext",
+			theme: theme
 		});
+	
+		// Automatically match Monaco to #editor-box whenever #editor-box resizes
+		if (window.ResizeObserver) {
+			const ro = new ResizeObserver(() => {
+				if (task.editor && $(editorBox).is(':visible')) {
+					task.editor.layout();
+				}
+			});
+			ro.observe(editorBox);
+		}
 	}
 	
 	function init_editor(task) {
@@ -4133,7 +4223,6 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 			else if (info.ext === "css") language = "css";
 	
 			model = monaco.editor.createModel(info.doc, language);
-	
 			info.model = model;
 	
 			create_info_tabs(task, tag);
@@ -4142,11 +4231,12 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 			model = info.model;
 		}
 	
-		task.editor.setModel(model);
-	
 		if (typeof info.initialVersionId === 'undefined') {
-			info.initialVersionId = info.model.getAlternativeVersionId();
+			info.initialVersionId = model.getAlternativeVersionId();
 		}
+	
+		task.currentTag = tag;
+		task.editor.setModel(model);
 	
 		if (info.viewState) {
 			task.editor.restoreViewState(info.viewState);
@@ -4154,25 +4244,22 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 		task.editor.focus();
 	
 		show_info_tabs(task, info);
-		update_buttons(task);
-		task.resize_elements(task);
+		update_buttons(task); 
+		task.resize_elements(task);*/
 	
-		task.currentTag = tag;*/
 		var info = task.tabs[tag],
 			model;
 	
-		// --- save current tab view state before switching ---
-		if (task.editor && task.currentTag) {
-			const currentInfo = task.tabs[task.currentTag];
-			if (currentInfo) {
-				currentInfo.viewState = task.editor.saveViewState();
-			}
+		// 1. Save current tab view state prior to switching model
+		if (task.editor && task.currentTag && task.tabs[task.currentTag]) {
+			task.tabs[task.currentTag].viewState = task.editor.saveViewState();
 		}
 	
 		if (task.editor === undefined) {
-			init_editor(task); // must call monaco.editor.create(...)
+			init_editor(task);
 		}
 	
+		// 2. Initialize or fetch model
 		if (!info.model) {
 			var language = "plaintext";
 			if (info.ext === "py") language = "python";
@@ -4184,37 +4271,37 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 			info.model = model;
 	
 			create_info_tabs(task, tag);
-			$(task.editor.getDomNode()).focus();
 		} else {
 			model = info.model;
 		}
 	
-		// Set initialVersionId for tab before attaching model to prevent race condition
 		if (typeof info.initialVersionId === 'undefined') {
 			info.initialVersionId = model.getAlternativeVersionId();
 		}
 	
-		// Remember which tag is active BEFORE setting model and updating buttons
 		task.currentTag = tag;
 	
-		// Attach model
+		// 3. Attach model
 		task.editor.setModel(model);
 	
-		// --- restore cursor/scroll state for this tab ---
-		if (info.viewState) {
-			task.editor.restoreViewState(info.viewState);
-		}
-		task.editor.focus();
-	
-		// Jam.py UI helpers
+		// 4. Update side info panels
 		show_info_tabs(task, info);
-		update_buttons(task); // Now accurately updates ok-btn for the selected tab
-		task.resize_elements(task);
+		update_buttons(task);
+	
+		// 5. Force Monaco layout calculation and restore viewState/focus after paint
+		requestAnimationFrame(function() {
+			if (task.editor) {
+				task.editor.layout();
+				if (info.viewState) {
+					task.editor.restoreViewState(info.viewState);
+				}
+				task.editor.focus();
+			}
+		});
 	}
 	
-	
 	function show_info_tabs(task, info) {
-		task.code_editor.find("#editor-tabs").detach();
+		/*task.code_editor.find("#editor-tabs").detach();
 		task.code_editor.find('#left-box').append(info.editor_tabs);
 		add_tree(task, task.task_dict, "task");
 		if ($('#editor-tabs li button#fields').length && info.item_id) {
@@ -4231,6 +4318,28 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 			task.code_editor.find("#left-box").hide();
 		}
 		else {
+			task.code_editor.find("#left-box").show();
+		}*/
+		
+		if (info.editor_tabs) {
+			task.code_editor.find("#editor-tabs").detach();
+			task.code_editor.find('#left-box').append(info.editor_tabs);
+		}
+		
+		if ($('#editor-tabs li button#fields').length && info.item_id) {
+			if (info.table_id) {
+				info.fields = task.task_item_fields[info.table_id];
+			} else {
+				info.fields = task.task_item_fields[info.item_id];
+			}
+			add_tree(task, info.fields, "fields");
+		}
+	
+		info_tab_clicked(task, $('#editor-tabs li button.active'));
+	
+		if (info.name === 'project.css') {
+			task.code_editor.find("#left-box").hide();
+		} else {
 			task.code_editor.find("#left-box").show();
 		}
 	}
@@ -4812,7 +4921,7 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 	}
 	
 	function resize(task, height) {
-		if (task.code_editor.is(':visible')) {
+		/*if (task.code_editor.is(':visible')) {
 			var footer = task.code_editor.find('.editor-footer'),
 				center_box = task.code_editor.find("#center-box"),
 				editor_box = task.code_editor.find("#editor-box"),
@@ -4839,8 +4948,31 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 			info_grids.show();
 			update_tab_height(task);
 			if (task.editor) {
-				// task.editor.resize();
+				task.editor.resize();
 			}
+		}*/
+	
+		if (task.code_editor.is(':visible')) {
+			var footer = task.code_editor.find('.editor-footer'),
+				center_box = task.code_editor.find("#center-box"),
+				editor_box = task.code_editor.find("#editor-box"),
+				left_box = task.code_editor.find('#left-box'),
+				editor_tabs = task.code_editor.find('#editor-tabs'),
+				info_grids = task.code_editor.find('#info-grids'),
+				tabs_height = task.code_editor.find('ul.nav-tabs').outerHeight() || 0,
+				search_height = task.code_editor.find('.info-search-box').outerHeight(true) || 0;
+	
+			var centerTop = center_box.offset().top;
+			var footerHeight = footer.length ? footer.outerHeight(true) : 0;
+			var availableHeight = Math.max(150, Math.floor($(window).height() - centerTop - footerHeight - 12));
+	
+			center_box.css('height', availableHeight + 'px');
+			editor_box.css('height', availableHeight + 'px');
+			left_box.css('height', availableHeight + 'px');
+			editor_tabs.css('height', availableHeight + 'px');
+			info_grids.css('height', Math.max(50, availableHeight - tabs_height - search_height - 10) + 'px');
+	
+			update_tab_height(task);
 		}
 	}
 	
@@ -6301,12 +6433,15 @@ function Events23() { // app_builder.details.sys_filters
 				fields.set_where({id: item.f_field.value});
 				fields.open();
 	
-				const items = task.sys_items.copy();
-				items.set_where({id: fields.owner_rec_id.value});
-				items.open();
+				//autofill if reverse join is false
+				if (!item.f_reverse_join.value) {
+					const items = task.sys_items.copy();
+					items.set_where({id: fields.owner_rec_id.value});
+					items.open();
 	
-				item.f_lookup_filter_item.value = items.id.value;
-				item.f_lookup_filter_item.lookup_value = items.f_item_name.value;
+					item.f_lookup_filter_item.value = items.id.value;
+					item.f_lookup_filter_item.lookup_value = items.f_item_name.value;
+				}
 	
 				item.f_lookup_filter_item.read_only = false;
 				item.f_lookup_filter_item.required = true;
@@ -6322,19 +6457,27 @@ function Events23() { // app_builder.details.sys_filters
 				item.f_lookup_filter_item3.read_only = false;
 				item.f_lookup_filter_field3.read_only = false;
 			}   else {
-				item.f_lookup_filter_item.read_only = false;
-				item.f_lookup_filter_item.required = true;
+				item.f_lookup_filter_item.read_only = true;
+				item.f_lookup_filter_item.required = false;
+				item.f_lookup_filter_item.value = null;
+				item.f_reverse_join.value = false;
 				item.f_reverse_join.read_only = true;
 	
 				item.f_lookup_filter_item1.read_only = true;
 				item.f_lookup_filter_field1.read_only = true;
 				item.f_lookup_filter_item1.required = false;
+				item.f_lookup_filter_item1.value = null;
 				item.f_lookup_filter_field1.required = false;
+				item.f_lookup_filter_field1.value = null
 	
 				item.f_lookup_filter_item2.read_only = true;
+				item.f_lookup_filter_item2.value = null;
 				item.f_lookup_filter_field2.read_only = true;
+				item.f_lookup_filter_field2.value = null;
 				item.f_lookup_filter_item3.read_only = true;
+				item.f_lookup_filter_item3.value = null;
 				item.f_lookup_filter_field3.read_only = true;
+				item.f_lookup_filter_field3.value = null;
 			}
 		}
 	//	update_multi_select_all(item);
@@ -6393,10 +6536,9 @@ function Events23() { // app_builder.details.sys_filters
 	function on_view_form_close_query(item) {
 		var i = 0;
 		item.each(function(it) {
-			console.log(it.f_lookup_filter_item.value);
 			it.edit();
 			it.f_index.value = i;
-			//it.post();
+			it.post();
 			i++;
 		});
 		item.apply();
@@ -6433,6 +6575,20 @@ function Events23() { // app_builder.details.sys_filters
 				item.f_lookup_filter_item3.read_only = true;
 				item.f_lookup_filter_field3.read_only = true;
 			}
+		}   else {
+			item.f_lookup_filter_item.required = false;
+			item.f_lookup_filter_item.read_only = true;
+			item.f_reverse_join.read_only = true;
+	
+			item.f_lookup_filter_item1.read_only = true;
+			item.f_lookup_filter_field1.read_only = true;
+			item.f_lookup_filter_item1.required = false;
+			item.f_lookup_filter_field1.required = false;
+	
+			item.f_lookup_filter_item2.read_only = true;
+			item.f_lookup_filter_field2.read_only = true;
+			item.f_lookup_filter_item3.read_only = true;
+			item.f_lookup_filter_field3.read_only = true;
 		}
 	}
 	this.on_view_form_created = on_view_form_created;
@@ -6656,10 +6812,10 @@ function Events26() { // app_builder.catalogs.sys_items.sys_fields
 			item.f_object.read_only = true;
 		}
 		if (item.task._manual_update) {
-			fields = ['id', 'f_name', 'f_field_name',  'f_db_field_name', 'f_data_type', 'f_size', 'f_default_value', 'f_default_lookup_value', 'f_required', 'f_read_only'];
+			fields = ['f_name', 'f_field_name',  'f_db_field_name', 'f_data_type', 'f_size', 'f_default_value', 'f_default_lookup_value', 'f_required', 'f_read_only'];
 		}
 		else {
-			fields = ['id', 'f_name', 'f_field_name',  'f_data_type', 'f_size', 'f_default_value', 'f_default_lookup_value', 'f_required', 'f_read_only'];
+			fields = ['f_name', 'f_field_name',  'f_data_type', 'f_size', 'f_default_value', 'f_default_lookup_value', 'f_required', 'f_read_only'];
 		}
 		 
 		let edit_body = item.edit_form.find('.edit-body');

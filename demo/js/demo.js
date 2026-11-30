@@ -273,7 +273,7 @@ function Events1() { // demo
 			item.on_param_form_created(item);
 		}
 		item.create_param_inputs(item.param_form.find(".edit-body"));	
-		translate_btns(item.filter_form.find('.form-footer'));
+		translate_btns(item.param_form.find('.form-footer'));
 		return true;
 	}
 	

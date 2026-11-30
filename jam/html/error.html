@@ -1,19 +1,18 @@
 <!DOCTYPE html>
 
-<html lang="en">
+<html lang="en" data-bs-theme="light">
     <head>
         <meta charset="utf-8">
         <title></title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="icon" href="static/img/j.png" type="image/png">
-        <link href="jam/css/bs5/bootstrap.css" rel="stylesheet">
-        <link href="jam/css/jam.css" rel="stylesheet">
+        <link href="jam/css/bs6/bootstrap.css" rel="stylesheet">
+        <link href="jam/css/bs6/jam_bs6.css" rel="stylesheet">
     </head>
     <body>
-		<div class="alert alert-dismissible alert-absolute alert-danger fade show {{ error_class }}" style="top: 2px; right: 2px;" role="alert">
-            <h4 class="alert-heading">{{ error_type }}</h4>
-            <p>{{ message }} </p>
+		<div class="alert theme-danger position-absolute top-0 end-0 m-2 {{ error_class }}" role="alert">
+            <h4 class="alert-heading fs-lg fw-semibold">{{ error_type }}</h4>
+            <p class="mb-0">{{ message }}</p>
         </div>
     </body>
 </html>
-

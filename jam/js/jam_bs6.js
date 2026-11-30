@@ -1,6 +1,5 @@
 "use strict";
 
-//import * as bootstrap from "./bs6/bootstrap.bundle.js";
 import * as bootstrap from "bootstrap";
 import Task from "./modules_bs6/task.js";
 

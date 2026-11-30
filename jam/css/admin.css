@@ -172,19 +172,11 @@ body {
     height: 100%;
 }
 
-#center-panel {
-    width: auto;
-    vertical-align: top;
-    overflow: hidden;
-    padding: 0;
-    background: var(--builder-panel-bg);
-}
-
 #left-panel {
     width: var(--builder-sidebar-width);
     min-width: var(--builder-sidebar-width);
     vertical-align: top;
-    padding: 0;
+    padding-top: 0px;
     background: var(--builder-panel-bg);
     border-top: 0 !important;
     border-bottom: 0 !important;
@@ -284,15 +276,15 @@ body {
 
 #view-panel {
     height: calc(100% - var(--builder-toolbar-height));
-	min-height: 0;
-	overflow: auto;
-	background: var(--builder-panel-bg);
+    min-height: 0;
+    overflow: auto;
+    background: var(--builder-panel-bg);
 }
 
 /* Keep Jam.py generated view footers inside the available workspace from the
    first render. The original builder recalculates heights later on resize;
    this flex containment makes the command bar visible immediately as well. */
-/*#view-panel .view-form-no-border {
+#view-panel .view-form-no-border {
     height: 100%;
     min-height: 0;
     display: flex;
@@ -309,31 +301,7 @@ body {
     flex: 0 0 auto;
     position: relative;
     z-index: 3;
-}*/
-
-/*code fix*/
-#view-panel .view-form-no-border {
-    height: 100% !important;
-    min-height: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
 }
-
-#view-panel .view-form-no-border .form-body {
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    overflow: hidden !important;
-}
-
-#view-panel .view-form-no-border .form-body .view-table,
-#view-panel .view-form-no-border .form-body .dbtable {
-    flex: 1 1 auto !important;
-    height: 100% !important;
-    min-height: 0 !important;
-}
-Why
 
 /* -------------------------------------------------------------
    Buttons / command hierarchy
@@ -987,55 +955,30 @@ p.search {
     }
 }
 
-
-
-/* Fix table containment inside the flex tab container */
-#tab-content {
-    display: flex !important;
-    flex-direction: column !important;
-    position: relative !important;
-    overflow: hidden !important;
-}
-
-#tab-content > .tab-pane,
-#admin {
-    flex: 1 1 auto !important;
-    height: 100% !important;
-    min-height: 0 !important;
-    position: relative !important;
-    overflow: hidden !important;
-}
-
-/* Force table and td cells to respect the container height without pushing upward */
-#admin > .table-fixed {
-    height: 100% !important;
-    max-height: 100% !important;
-    table-layout: fixed !important;
-}
-
-#admin > .table-fixed > tbody > tr > td {
-    height: 100% !important;
-    max-height: 100% !important;
-    vertical-align: top !important;
-    overflow: hidden !important;
-}
-
-/* Ensure inner scroll containers manage their own scrolling */
 #center-panel {
-    display: flex !important;
-    flex-direction: column !important;
-    /*height: 100% !important;
-    max-height: 100% !important;
-    overflow: hidden !important;*/
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 50px);
+    min-height: 0;
+    width: auto;
+    overflow: hidden;
+    padding: 0;
+    background: var(--builder-panel-bg);
 }
 
-/*#center-panel > .container {
-    flex: 0 0 auto !important;
-}*/
+#center-panel .view-form-no-border {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
 
-#view-panel {
-	flex: 1 1 auto;
-	min-height: 0;
-	overflow: auto;
-	height: auto;
+#center-panel .modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#center-panel .form-footer {
+    flex-shrink: 0;
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-bs-theme="light">
     <head>
         <meta charset="utf-8">
         <title>Jam.py demo</title>
@@ -24,25 +24,36 @@
         <div id="container" class="container" style="display: none">
             <nav class="navbar lg:navbar-expand bg-1 fg-2">
                 <div class="container-fluid">
-                    <span id="app-title" class="navbar-brand mb-0 h1"></span>
                     <button id="navbarDrawerToggle" class="btn-icon navbar-toggler" type="button" aria-controls="navbarNavMenu" aria-expanded="false" aria-label="Toggle navigation">
                         <span class="navbar-toggler-icon" aria-hidden="true"></span>
                     </button>
-                    <dialog class="drawer drawer-end" tabindex="-1" id="navbarNavMenu" aria-labelledby="navbarNavMenuLabel" data-bs-auto-close="outside">
-                    <div class="drawer-header">
-                        <h5 class="drawer-title" id="navbarNavMenuLabel">Menu</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
-                    </div>
-                    <div class="drawer-body">
-                        <ul id="menu" class="navbar-nav me-auto">
-                        </ul>
-                        <div class="d-flex pe-2 justify-content-end align-items-center">
-                            <span id="user-info" class="navbar-text p-2"></span>
-                            <button id="log-out" class="btn btn-secondary" type="button" style="display: none"><i class="bi bi-box-arrow-right"></i></button>
-                            
-                            <span class="avatar avatar-subtle theme-primary">DK</span>
+                    <dialog class="drawer drawer-end" id="navbarNavMenu" aria-labelledby="navbarNavMenuLabel">
+                        <div class="drawer-header">
+                            <h5 class="drawer-title" id="navbarNavMenuLabel">Menu</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
                         </div>
-                    </div>
+                        <div class="drawer-body">
+                            <span id="app-title" class="navbar-brand mb-0 h1"></span>
+                            <ul id="menu" class="navbar-nav me-auto">
+                            </ul>
+                            <div id="user_info_menu" class="d-flex pe-2 justify-content-end align-items-center gap-2 d-none">
+                                <div>
+                                    <button id="command_palete_btn" type="button" class="theme-success btn-subtle btn-sm">
+                                        <i class="bi bi-command me-1"></i>
+                                        <span class="">Ctrl+K Command palette</span>
+                                    </button>
+                                    
+                                    <button class="theme-primary border-0 bg-transparent p-0" type="button" data-bs-toggle="menu" aria-expanded="false" id="user-avatar-btn" title="User menu">
+                                        <span class="avatar avatar-lg avatar-subtle theme-primary" id="user-avatar-initials">AA</span>
+                                    </button>
+                                    <div class="menu">
+                                        <a class="menu-item" href="#" id="menu-pass-change"><i class="bi bi-key me-2"></i>Change password</a>
+                                        <hr class="menu-divider">
+                                        <a class="menu-item text-danger" href="#" id="menu-log-out"><i class="bi bi-box-arrow-right me-2"></i>Log out</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </dialog>
                 </div>
             </nav>

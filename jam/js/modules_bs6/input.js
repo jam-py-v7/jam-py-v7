@@ -288,12 +288,24 @@ class DBAbstractInput {
             self.focus_in(e);
         });
 
+//        this.$input.on('blur.bs6_field', function(e) {
+//            setTimeout(function() {
+//                if (!self.dropdown || !self.dropdown.mousedover) {
+//                    self.focus_out(e);
+//                }
+//            }, 150);
+//        });
         this.$input.on('blur.bs6_field', function(e) {
-            setTimeout(function() {
-                if (!self.dropdown || !self.dropdown.mousedover) {
-                    self.focus_out(e);
-                }
-            }, 150);
+            if (self.dropdown && self.dropdown.mousedover) {
+                // keep the old deferral only for dropdown-item clicks
+                setTimeout(function() {
+                    if (!self.dropdown || !self.dropdown.mousedover) {
+                        self.focus_out(e);
+                    }
+                }, 150);
+            } else {
+                self.focus_out(e);
+            }
         });
 
         this.$input.on('mousedown.bs6_field', function(e) {

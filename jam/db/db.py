@@ -625,59 +625,38 @@ class AbstractDB(object):
             ))
             joins[alias] = True
 
-    '''def from_clause(self, item, query, fields):
-        result = []
-        result.append(self.FROM % (item.table_name, self.table_alias(item)))
-        fields = list(fields)
-        filters = query.filters
-        if filters:
-            for f in filters:
-                if type(f[0]) != list:
-                    field_name, filter_type, value = f
-                    if not value is None:
-                        field = item._field_by_name(field_name)
-                        if not field in fields:
-                            fields.append(field)
-        if query.expanded:
-            joins = {}
-            for field in fields:
-                if field.lookup_item and field.data_type != consts.KEYS:
-                    self.add_join(result, joins, item, field)
-                if field.lookup_item1:
-                    self.add_join1(result, joins, item, field)
-                if field.lookup_item2:
-                    self.add_join2(result, joins, item, field)
-            filters = query.filters
-        return ' '.join(result)'''
+
         
-    #new code
-    def from_clause(self, item, query, fields):
-        result = []
-        result.append(self.FROM % (item.table_name, self.table_alias(item)))
-        
-        # GUARD: Filter out None values from fields list
-        fields = [f for f in list(fields) if f is not None]
-        
-        filters = query.filters
-        if filters:
-            for f in filters:
-                if type(f[0]) != list:
-                    field_name, filter_type, value = f
-                    if not value is None:
-                        field = item._field_by_name(field_name)
-                        if field and not field in fields:
-                            fields.append(field)
-        if query.expanded:
-            joins = {}
-            for field in fields:
-                if field and field.lookup_item and field.data_type != consts.KEYS:
-                    self.add_join(result, joins, item, field)
-                if field and field.lookup_item1:
-                    self.add_join1(result, joins, item, field)
-                if field and field.lookup_item2:
-                    self.add_join2(result, joins, item, field)
-            filters = query.filters
-        return ' '.join(result)
+      def from_clause(self, item, query, fields):
+          result = []
+          result.append(self.FROM % (item.table_name, self.table_alias(item)))
+
+          fields = [f for f in list(fields) if f is not None]
+
+          # collect fields referenced by filters too, so their joins are added
+          filters = query.filters
+          join_fields = list(fields)
+          if filters:
+              for f in filters:
+                  if type(f[0]) != list:
+                      field_name = f[0]
+                      if not f[2] is None:
+                          field = item._field_by_name(field_name)
+                          if field and field not in join_fields:
+                              join_fields.append(field)
+
+          joins = {}
+          for field in join_fields:
+              if field and field.lookup_item:
+                  if field.data_type == consts.KEYS:
+                      continue
+                  if getattr(field, 'lookup_item2', None):
+                      self.add_join2(result, joins, item, field)
+                  elif getattr(field, 'lookup_item1', None):
+                      self.add_join1(result, joins, item, field)
+                  else:
+                      self.add_join(result, joins, item, field)
+          return ' '.join(result)
 
     def get_filter_sign(self, item, filter_type, value):
         result = consts.FILTER_SIGN[filter_type]

@@ -18,12 +18,12 @@ class ModalForm {
 		this.$active_element = $(':focus');
 		
 		this.$modal = $(
-			'<dialog class="dialog dialog-slide-up jam-modal modal" data-bs-backdrop="static" data-bs-keyboard="false">' +
+			'<dialog class="dialog dialog-scrollable dialog-slide-up jam-modal modal" data-bs-backdrop="static" data-bs-keyboard="false">' +
 				'<div class="dialog-body modal-body" style="padding: 0"></div>' +
 			'</dialog>'
 		);
 		
-		this.$modal_body = this.$modal.find('.dialog-body');
+		this.$modal_body = this.$modal.find('.dialog-body').css('position', 'relative');
 		// Set $modal_dialog to point to $modal directly so existing references keep working seamlessly
 		this.$modal_dialog = this.$modal; 
 		
@@ -45,6 +45,11 @@ class ModalForm {
         // PREVENT Native <dialog> escape cancel event from racing with Jam.py
         form.addEventListener('cancel', function(e) {
             e.preventDefault(); // Stop native HTML5 dialog auto-close
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            if (window._jam_command_palette_open || window._jam_command_palette_closing || $('#jam-command-palette-modal').length > 0) {
+                return false;
+            }
             if (self.options.close_on_escape) {
                 if (self.item) {
                     self.item._close_form(self.form_type);
@@ -52,7 +57,7 @@ class ModalForm {
                     self.close_form();
                 }
             }
-        });
+        }, true);
 
         // Events updated from .bs.modal to .bs.dialog
         form.addEventListener('show.bs.dialog', function(event) {
@@ -68,6 +73,25 @@ class ModalForm {
             }
             if (self.options.width) {
                 self.$modal.css('max-width', self.options.width);
+            }
+            // Insert skeleton loader overlay into modal_body as a sibling to form_content
+            if (!self.$modal_body.find('.jam-modal-skeleton').length) {
+                const skeletonHtml = `
+                    <div class="jam-modal-skeleton placeholder-wave">
+                        <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
+                            <span class="placeholder col-4 h5 mb-0"></span>
+                            <span class="placeholder col-1"></span>
+                        </div>
+                        <div class="mb-3"><span class="placeholder col-3 d-block mb-1"></span><span class="placeholder col-12" style="height: 2.5rem;"></span></div>
+                        <div class="mb-3"><span class="placeholder col-3 d-block mb-1"></span><span class="placeholder col-12" style="height: 2.5rem;"></span></div>
+                        <div class="mb-3"><span class="placeholder col-3 d-block mb-1"></span><span class="placeholder col-9" style="height: 2.5rem;"></span></div>
+                        <div class="d-flex gap-2 mt-4 pt-2 border-top">
+                            <span class="placeholder col-3 btn disabled" style="height: 2.25rem;"></span>
+                            <span class="placeholder col-2 btn disabled" style="height: 2.25rem;"></span>
+                        </div>
+                    </div>
+                `;
+                self.$modal_body.prepend(skeletonHtml);
             }
             // Hide form content before modal becomes visible so that
             // on_edit_form_shown DOM mutations (width, visibility, etc.)
@@ -92,7 +116,8 @@ class ModalForm {
             if (self.item) {
                 self.item._process_event(self.form_type, 'shown');
             }
-            // Reveal form content after all shown callbacks have run.
+            // Remove skeleton loader overlay and reveal form content.
+            self.$modal_body.find('.jam-modal-skeleton').remove();
             self.$form_content.css('visibility', '');
         });
 
@@ -121,6 +146,13 @@ class ModalForm {
         // Handle ESC key closing option cleanly
         this.$modal.on('keydown.modalform keyup.modalform', function(e) {
             if (e.which === 27) { // ESC key
+                if (window._jam_command_palette_open || window._jam_command_palette_closing || $('#jam-command-palette-modal').length > 0) {
+                    return;
+                }
+                // Only act on the top-most (active) modal in the stack
+                if (self.modal_forms.active_modal_form !== self) {
+                    return;
+                }
                 e.stopPropagation();
                 e.stopImmediatePropagation();
 

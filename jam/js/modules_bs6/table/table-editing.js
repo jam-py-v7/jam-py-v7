@@ -108,6 +108,9 @@ export const editingMethods = {
      },
 
     do_on_edit(field) {
+        if (window._jam_command_palette_open || window._jam_command_palette_closing || window._jam_suppress_table_edit) {
+            return;
+        }
         if (this.item.lookup_field) {
             this.item.set_lookup_field_value();
         } else {

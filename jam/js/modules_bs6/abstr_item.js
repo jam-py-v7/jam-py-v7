@@ -453,7 +453,6 @@ class AbsrtactItem {
             $form.addClass('no-border');
         }
         if (!container) {
-            //$form.addClass('modal-form');
 			$form.addClass('modal-form');
         }
         this._set_form_options($form, options);
@@ -1104,7 +1103,7 @@ class AbsrtactItem {
         // If a modal <dialog[open]> is active (HTML5 top layer), mount the alert stack inside it
         // so alerts render above the modal dialog instead of behind it.
         let $targetParent = $('body');
-        let activeDialog = document.querySelector('dialog[open]');
+        let activeDialog = document.querySelector('dialog[open]:last-of-type');
         if (activeDialog) {
             $targetParent = $(activeDialog);
         }
@@ -1122,10 +1121,10 @@ class AbsrtactItem {
                 $stack.css('top', '1rem');
             }
             // Horizontal alignment
-            if (options.align === 'right') {
-                $stack.css('right', '1rem');
+            if (options.align === 'left') {
+                $stack.css({ left: '1rem', right: 'auto' });
             } else {
-                $stack.css('left', '1rem');
+                $stack.css({ right: '1rem', left: 'auto' });
             }
             $targetParent.append($stack);
         }
@@ -1250,27 +1249,7 @@ class AbsrtactItem {
                     .data('key', key)
                     .css("min-width", options.button_min_width)
                     .html(key)
-                    /*.click(function(e) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        var key = $(this).data('key');
-                        setTimeout(function() {
-                                try {
-                                    if (buttons[key]) {
-                                        buttons[key].call(self);
-                                    }
-                                }
-                                catch (e) {
-                                    console.error(e);
-                                }
-                                if (options.hide) {
-                                    modal_object.close_form();
-                                }
-                            },
-                            100
-                        );
-                    })*/
-					// new code - bug fix
+                   
 					.click(function(e) {
 						e.preventDefault();
 						e.stopPropagation();

@@ -262,37 +262,6 @@ export const initMethods = {
         this.item.select_all = this.options.select_all;
     },
 
-    initKeyboardEvents() {
-        var self = this,
-            timeout;
-        this.$table.on('keydown', function(e) {
-            if (window._jam_command_palette_open || window._jam_command_palette_closing) {
-                return;
-            }
-            let code = (e.keyCode ? e.keyCode : e.which);
-            if (self.selected_field && !self.editing && (code === 37 || code === 39)) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-            clearTimeout(timeout);
-            timeout = setTimeout( function() { self.keydown(e) }, 10 );
-        });
-
-        this.$table.on('keyup', function(e) {
-            if (window._jam_command_palette_open || window._jam_command_palette_closing) {
-                return;
-            }
-            clearTimeout(timeout);
-            timeout = setTimeout( function() { self.keyup(e) }, 10 );
-        });
-
-        this.$table.on('keypress', function(e) {
-            if (window._jam_command_palette_open || window._jam_command_palette_closing) {
-                return;
-            }
-            self.keypress(e);
-        });
-    },
 
     //create_table() {
 
@@ -1475,24 +1444,39 @@ export const initMethods = {
             row,
             rows,
             rec,
-            item_rec_no;
+            item_rec_no,
+            self = this;
         rows = ''
         item_rec_no = this.item.rec_no;
         try {
             len = this.datasource.length;
-            for (i = 0; i < len; i++) {
-                this.item._cur_row = this.datasource[i][0];
-                row = this.new_row();
-                rows += row;
+            if (len === 0) {
+                let colspan = this.fields.length + (this.options.multiselect ? 1 : 0);
+                let text = (typeof task !== 'undefined' && task.language && task.language.empty_table) ? task.language.empty_table : 'No records';
+                let btnText = (typeof task !== 'undefined' && task.language && task.language.empty_table_btn) ? task.language.empty_table_btn : 'Add record';
+                rows = `<tr><td colspan="${colspan}" class="text-center py-5"><div class="empty-state"><i class="bi bi-inbox fs-1 text-muted mb-3 d-block"></i><p class="text-muted mb-3">${text}</p><button type="button" class="btn-solid theme-primary append-record-btn"><i class="bi bi-plus-lg me-1"></i>${btnText}</button></div></td></tr>`;
+            } else {
+                for (i = 0; i < len; i++) {
+                    this.item._cur_row = this.datasource[i][0];
+                    row = this.new_row();
+                    rows += row;
+                }
             }
             this.$table.html(rows);
-            rows = this.$table.find("tr");
-            for (i = 0; i < len; i++) {
-                this.datasource[i][1] = rows[i];
-                if (this.options.row_callback) {
-                    this.item._cur_row = this.datasource[i][0];
-                    this.options.row_callback($(rows[i]), this.item);
+            if (len > 0) {
+                rows = this.$table.find("tr");
+                for (i = 0; i < len; i++) {
+                    this.datasource[i][1] = rows[i];
+                    if (this.options.row_callback) {
+                        this.item._cur_row = this.datasource[i][0];
+                        this.options.row_callback($(rows[i]), this.item);
+                    }
                 }
+            } else {
+                this.$table.find('.append-record-btn').on('click', function(e) {
+                    e.preventDefault();
+                    self.item.append_record();
+                });
             }
         } finally {
             this.item._cur_row = item_rec_no;
@@ -1685,6 +1669,9 @@ export const initMethods = {
         var self = this,
             timeout;
         this.$table.on('keydown', function(e) {
+            if (window._jam_command_palette_open || window._jam_command_palette_closing) {
+                return;
+            }
             let code = (e.keyCode ? e.keyCode : e.which);
             if (self.selected_field && !self.editing && (code === 37 || code === 39)) {
                 e.preventDefault();
@@ -1695,11 +1682,17 @@ export const initMethods = {
         });
 
         this.$table.on('keyup', function(e) {
+            if (window._jam_command_palette_open || window._jam_command_palette_closing) {
+                return;
+            }
             clearTimeout(timeout);
             timeout = setTimeout( function() { self.keyup(e) }, 10 );
         });
 
         this.$table.on('keypress', function(e) {
+            if (window._jam_command_palette_open || window._jam_command_palette_closing) {
+                return;
+            }
             self.keypress(e);
         });
      },

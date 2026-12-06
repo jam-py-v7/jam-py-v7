@@ -1,4 +1,5 @@
 import consts from "../consts.js";
+
 export const renderingMethods = {
     fill_title($element) {
         var i,
@@ -91,18 +92,32 @@ export const renderingMethods = {
                         '</div>'
                 );
 
-                // BS6 Menu click handling
-                bl.find('.select-menu-btn').on('click', function(e) {
+                cell = $('<th class="multi-select"></th>').append(div);
+                heading.append(cell);
+                //~ cell.css('padding-top', 0);
+                //~ input.css('top', sel_count.outerHeight() + sel_count.position().top + 4);
+                //~ input.css('left', (cell.outerWidth() - input.width()) / 2 + 1);
+                cell.append(bl);
+
+                /*let menuBtn = bl.find('.select-menu-btn')[0];
+                if (menuBtn && window.bootstrap && bootstrap.Menu) {
+                    let existing = bootstrap.Menu.getInstance(menuBtn);
+                    if (existing) {
+                        existing.dispose();
+                    }
+                }
+                cell.on('click', '.select-menu-btn', function(e) {
                     e.preventDefault();
                     e.stopPropagation();
+                    let btn = this;
                     if (window.bootstrap && bootstrap.Menu) {
-                        let menuInstance = bootstrap.Menu.getInstance(this);
+                        let menuInstance = bootstrap.Menu.getInstance(btn);
                         if (!menuInstance) {
-                            menuInstance = new bootstrap.Menu(this);
+                            menuInstance = new bootstrap.Menu(btn);
                         }
                         menuInstance.toggle();
                     }
-                });
+                });*/
 
                 input = bl.find('.mselect-block');
                 bl.find(".select-all").click(function(e) {
@@ -141,12 +156,6 @@ export const renderingMethods = {
                         self.$table.focus();
                     });
                 });
-                cell = $('<th class="multi-select"></th>').append(div);
-                heading.append(cell);
-                //~ cell.css('padding-top', 0);
-                //~ input.css('top', sel_count.outerHeight() + sel_count.position().top + 4);
-                //~ input.css('left', (cell.outerWidth() - input.width()) / 2 + 1);
-                cell.append(bl);
             }
         }
         for (i = 0; i < this.fields.length; i++) {

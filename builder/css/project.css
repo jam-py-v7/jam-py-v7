@@ -172,19 +172,11 @@ body {
     height: 100%;
 }
 
-#center-panel {
-    width: auto;
-    vertical-align: top;
-    overflow: hidden;
-    padding: 0;
-    background: var(--builder-panel-bg);
-}
-
 #left-panel {
     width: var(--builder-sidebar-width);
     min-width: var(--builder-sidebar-width);
     vertical-align: top;
-    padding: 0;
+    padding-top: 0px;
     background: var(--builder-panel-bg);
     border-top: 0 !important;
     border-bottom: 0 !important;
@@ -961,4 +953,32 @@ p.search {
     #task-info {
         display: none;
     }
+}
+
+#center-panel {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 50px);
+    min-height: 0;
+    width: auto;
+    overflow: hidden;
+    padding: 0;
+    background: var(--builder-panel-bg);
+}
+
+#center-panel .view-form-no-border {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+#center-panel .modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#center-panel .form-footer {
+    flex-shrink: 0;
 }

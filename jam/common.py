@@ -75,15 +75,15 @@ class Consts(object):
         'D_FMT': '%Y-%m-%d',
         'D_T_FMT': '%Y-%m-%d %H:%M:%S'
     }
-    SQLITE, FIREBIRD, POSTGRESQL, MYSQL, ORACLE, MSSQL, DATABRICKS, DUCKDB, SQLCIPHER, ACCESS, = range(1, 11)
-    DB_TYPE = ('Sqlite', 'FireBird', 'PostgreSQL', 'MySQL', 'Oracle', 'MSSQL', 'Databricks', 'Duckdb', 'SqlCipher', 'MsAccess')
+    SQLITE, FIREBIRD, POSTGRESQL, MYSQL, ORACLE, MSSQL, DATABRICKS, DUCKDB, SQLCIPHER = range(1, 10)
+    DB_TYPE = ('Sqlite', 'FireBird', 'PostgreSQL', 'MySQL', 'Oracle', 'MSSQL', 'Databricks', 'Duckdb', 'SqlCipher')
     THEMES = ('Bootstrap', 'Cerulean', 'Quartz', 'Flatly', 'Journal',
-        'Darkly', 'United', 'Cosmo', 'Materia', 'Morph', 'Zephyr', 'Lumen', 'Litera', 'Vapor','Sandstone', 'Cyborg','Slate', 'Solar', 'Superhero', 'Yeti')
-    THEME_FILE = ('', 'bootstrap.css', 'bootstrap-cerulean.css', 'bootstrap-quartz.css', 'bootstrap-flatly.css', 
-        'bootstrap-journal.css', 'bootstrap-darkly.css ', 'bootstrap-united.css', 'bootstrap-cosmo.css', 
-        'bootstrap-materia.css', 'bootstrap-morph.css', 'bootstrap-zephyr.css', 'bootstrap-lumen.css', 
-        'bootstrap-litera.css', 'bootstrap-vapor.css','bootstrap-sandstone.css', 'bootstrap-cyborg.css', 
-        'bootstrap-slate.css', 'bootstrap-solar.css', 'bootstrap-superhero.css', 'bootstrap-yeti.css')
+        'Darkly', 'United', 'Cosmo', 'Materia', 'Morph', 'Zephyr', 'Lumen', 'Litera', 'Vapor','Sandstone', 'Cyborg','Slate', 'Solar', 'Superhero', 'Yeti', 'JamPy')
+    THEME_FILE = ('', 'bootstrap.css', 'bootstrap-cerulean.css', 'bootstrap-quartz.css', 'bootstrap-flatly.css',
+        'bootstrap-journal.css', 'bootstrap-darkly.css ', 'bootstrap-united.css', 'bootstrap-cosmo.css',
+        'bootstrap-materia.css', 'bootstrap-morph.css', 'bootstrap-zephyr.css', 'bootstrap-lumen.css',
+        'bootstrap-litera.css', 'bootstrap-vapor.css','bootstrap-sandstone.css', 'bootstrap-cyborg.css',
+        'bootstrap-slate.css', 'bootstrap-solar.css', 'bootstrap-superhero.css', 'bootstrap-yeti.css', 'jam-py-bs6-theme.css')
     #builder theme
     #BUILDER_THEMES = ('Bootstrap', 'Cerulean', 'Darkly')
     #BUILDER_THEME_FILE = ('', 'bootstrap.css', 'bootstrap-cerulean.css', 'bootstrap-darkly.css ')

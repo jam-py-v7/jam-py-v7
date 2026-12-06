@@ -3210,7 +3210,7 @@ class Item extends AbsrtactItem {
         container = this._check_container(container);
         if (this.can_create()) {
             if (!tab_name) {
-                tab_name = '<i class="icon-plus-sign"></i> ' + this.item_caption;
+                tab_name = '<i class="bi-plus-square"></i> ' + this.item_caption;
             }
             content = task.add_tab(container, tab_name,
                 {
@@ -3987,7 +3987,7 @@ class Item extends AbsrtactItem {
                 image: undefined,
                 type: undefined,
                 secondary: false,
-                expanded: true,
+                expanded: false,
                 shortcut: undefined,
                 items: []
             },
@@ -4004,14 +4004,14 @@ class Item extends AbsrtactItem {
             options.secondary = options.pull_left;
         }
         if (!text) {
-            text = 'Dropdown';
+            text = '';
         }
-        result = $('<button class="btn" type="button" data-bs-toggle="menu" aria-expanded="false"></button>');
+        result = $('<button class="btn-solid" type="button" data-bs-toggle="menu" aria-expanded="false"></button>');
         menu = $('<div class="menu"></div>');
 
-        if (options.expanded) {
+        /*if (options.expanded) {
             result.addClass('expanded-btn');
-        }
+        }*/
         if (options.btn_id) {
             result.attr('id', options.btn_id);
         }
@@ -4027,10 +4027,10 @@ class Item extends AbsrtactItem {
             }
         }
         if (options.type) {
-            result.addClass('btn-' + options.type);
+            result.addClass('theme-' + options.type);
         }
         else {
-            result.addClass('btn-secondary');
+            result.addClass('theme-secondary');
         }
         if (options.image && options.shortcut) {
             result.html('<i class="' + options.image + '"></i> ' + text + '<small class="muted">&nbsp;[' + options.shortcut + ']</small>');
@@ -4044,16 +4044,6 @@ class Item extends AbsrtactItem {
         else {
             result.html(' ' + text);
         }
-
-        // Bind click handler to toggle Bootstrap 6 menu
-        result.on('click', function(e) {
-            let menuInstance = bootstrap.Menu.getInstance(this);
-            if (!menuInstance) {
-                menuInstance = new bootstrap.Menu(this);
-            }
-            menuInstance.toggle();
-            e.stopPropagation();
-        });
 
         if (options.items && options.items.length) {
             var self = this;
@@ -4146,7 +4136,7 @@ class Item extends AbsrtactItem {
                 image: undefined,
                 type: undefined,
                 secondary: false,
-                expanded: true,
+                expanded: false,
                 shortcut: undefined
             },
             right_aligned,
@@ -4161,12 +4151,12 @@ class Item extends AbsrtactItem {
             options.secondary = options.pull_left;
         }
         if (!text) {
-            text = 'Button';
+            text = '';
         }
-        result = $('<button class="btn" type="button"></button>')
-        if (options.expanded) {
+        result = $('<button class="btn-solid" type="button"></button>')
+        /*if (options.expanded) {
             result.addClass('expanded-btn')
-        }
+        }*/
         if (options.btn_id) {
             result.attr('id', options.btn_id);
         }
@@ -4182,10 +4172,10 @@ class Item extends AbsrtactItem {
             }
         }
         if (options.type) {
-            result.addClass('btn-' + options.type);
+            result.addClass('theme-' + options.type);
         }
         else {
-            result.addClass('btn-secondary');
+            result.addClass('theme-secondary');
         }
         if (options.image && options.shortcut) {
             result.html('<i class="' + options.image + '"></i> ' + text + '<small class="muted">&nbsp;[' + options.shortcut + ']</small>')

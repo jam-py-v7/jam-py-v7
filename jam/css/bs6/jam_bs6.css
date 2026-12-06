@@ -826,12 +826,19 @@ dialog.drawer {
     max-height: 100vh !important;
     height: 100vh !important;
     z-index: 1055 !important;
-    background-color: var(--bs-body-bg, #212529) !important;
-    color: var(--bs-body-color, #fff) !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #212529 !important;
     border: none !important;
     box-shadow: 0 0 1.5rem rgba(0, 0, 0, 0.5);
     padding: 0 !important;
     transition: transform 0.3s ease-in-out;
+}
+
+[data-bs-theme="dark"] dialog.drawer {
+    background: #212529 !important;
+    background-color: #212529 !important;
+    color: #f8f9fa !important;
 }
 
 dialog.drawer.drawer-end {

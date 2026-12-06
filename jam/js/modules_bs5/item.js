@@ -91,13 +91,7 @@ class ChangeLog {
         if (!record) {
             record = this.cur_record;
         }
-        if (!record) {
-            return new RecInfo(this.item);
-        }
-        while (record.length < this.item._record_info_index) {
-            record.push(null);
-        }
-        if (record.length === this.item._record_info_index) {
+        if (record.length < this.item._record_info_index + 1) {
             record.push(new RecInfo(this.item));
         }
         return record[this.item._record_info_index];
@@ -1256,7 +1250,7 @@ class Item extends AbsrtactItem {
             field.lookup_index = null;
         });
         this.each_field(function(field, i) {
-            if (!field.master_field && !field.calculated && !field.empty_calculated) {
+            if (!field.master_field && !field.calculated) {
                 field.bind_index = j;
                 j += 1;
             }
@@ -1269,7 +1263,7 @@ class Item extends AbsrtactItem {
         this._record_lookup_index = j
         if (expanded) {
             this.each_field(function(field, i) {
-                if (field.calculated || field.empty_calculated) {
+                if (field.calculated) {
                     field.bind_index = j;
                     j += 1;
                 }
@@ -1352,23 +1346,15 @@ class Item extends AbsrtactItem {
                 }
                 field = this._field_by_name(field_name);
                 if (!field) {
-                    // 'orop' key: OR group. A dict {field__op: value, ...} and
-                    // the legacy list of pairs [['field__op', value], ...] both
-                    // produce one group [[filter, filter, ...]], so the
-                    // conditions are OR-ed together. A dict must not become one
-                    // group per key.
-                    if (value instanceof Array && value[0] instanceof Array) {
+                    if (value instanceof Array &&  value[0] instanceof Array) {
                         let self = this,
                             array = [];
                         value.forEach(function(v) {
                             let d = {};
                             d[v[0]] = v[1];
-                            array = array.concat(self.get_where_list(d));
+                            array.push(self.get_where_list(d));
                         });
                         result.push(array);
-                        continue;
-                    } else if (value instanceof Object) {
-                        result.push(this.get_where_list(value));
                         continue;
                     }
                     else {

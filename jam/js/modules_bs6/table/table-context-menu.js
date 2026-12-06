@@ -237,6 +237,9 @@ export const contextMenuMethods = {
                     e.preventDefault();
                     e.stopPropagation();
 
+                    // Hide menu immediately
+                    self.hide_context_menu();
+
                     if (item.action) {
                         item.action(rec_no);
                     }
@@ -245,11 +248,6 @@ export const contextMenuMethods = {
                         const objectName = (self.item && (self.item.item_caption || self.item.item_name)) || 'Item';
                         self.show_copy_notification(`${objectName} selected!`);
                     }
-
-                    // Hide menu after action
-                    setTimeout(function() {
-                        $menu.remove();
-                    }, 100);
                 });
 
                 $menu.append($item);
@@ -629,12 +627,44 @@ export const contextMenuMethods = {
             new DBTableClass(item, $container, options, masterTable);
         });
 
-        // Cleanup DOM on Dialog Hidden
-        $dialog.on('hidden.bs.dialog', function() {
+        // Cleanup DOM on Dialog Hidden or close
+        function cleanupDialog() {
             $dialog.remove();
+            $('.modal-backdrop').remove();
+            $('body').removeClass('modal-open').css({
+                overflow: '',
+                paddingRight: ''
+            });
+            $('html').removeClass('dialog-open');
+            document.documentElement.classList.remove('dialog-open');
+        }
+
+        $dialog.on('hidden.bs.dialog', cleanupDialog);
+
+        // Also listen for native dialog close event or cancel
+        $dialog.get(0).addEventListener('close', cleanupDialog);
+        $dialog.get(0).addEventListener('cancel', function(e) {
+            e.preventDefault();
+            const dialogInst = getDialogInstance($dialog.get(0));
+            if (dialogInst) {
+                dialogInst.hide();
+            } else {
+                $dialog.get(0).close();
+            }
+            cleanupDialog();
         });
 
-        // Show BS6 Dialog
+        // Cancel button action explicitly
+        $dialog.find('[data-bs-dismiss="dialog"]').on('click', function(e) {
+            e.preventDefault();
+            const dialogInst = getDialogInstance($dialog.get(0));
+            if (dialogInst) {
+                dialogInst.hide();
+            } else if ($dialog.get(0).open) {
+                $dialog.get(0).close();
+            }
+            cleanupDialog();
+        });
         const bsDialog = getDialogInstance($dialog.get(0));
         if (bsDialog) {
             bsDialog.show();

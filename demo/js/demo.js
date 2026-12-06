@@ -149,13 +149,6 @@ function Events1() { // demo
 		if (!table_options_height) {
 			item.table_options.height = undefined;
 		}
-	
-		//new code
-		item.view_form.find('#report-btn').click(function() {
-			new window.bootstrap.Menu(this).toggle();
-		});
-	
-		
 		
 		translate_btns(item.view_form.find('.form-footer'));
 		return true;
@@ -172,11 +165,20 @@ function Events1() { // demo
 	}
 	
 	function on_edit_form_created(item) {
+	//	window.currentItem = item;		  // ← add this
+		item.edit_options.inputs_container_class = 'edit-body';
+		
 		item.edit_options.inputs_container_class = 'edit-body';
 		item.edit_options.detail_container_class = 'edit-detail';
 		
 		item.edit_form.find("#cancel-btn").on('click.task', function(e) { item.cancel_edit(e) });
 		item.edit_form.find("#ok-btn").on('click.task', function() { item.apply_record() });
+	
+		// item.edit_form.find("#ok-btn").on('mousedown.task', function() {
+		// const ae = document.activeElement;
+		// if (ae && ae.blur && item.edit_form[0].contains(ae)) ae.blur();});
+		// item.edit_form.find("#ok-btn").on('click.task', function() { item.apply_record() });
+	
 		if (!item.is_new() && !item.can_modify) {
 			item.edit_form.find("#ok-btn").prop("disabled", true);
 		}
@@ -216,13 +218,33 @@ function Events1() { // demo
 		}
 	}
 	
+	// function on_edit_form_close_query(item) {
+	//	 var result = true;
+	//	 if (item.is_changing()) {
+	//		 if (item.is_modified()) {
+	//			 result = false; // Block modal close while waiting for user confirmation
+	//			 item.yes_no_cancel(
+	//				 task.language.save_changes,
+	//				 function() {
+	//					 item.apply_record();
+	//				 },
+	//				 function() {
+	//					 item.cancel_edit();
+	//				 }
+	//			 );
+	//		 }
+	//		 else {
+	//			 item.cancel(); // Cancel edit state without re-triggering close handlers
+	//			 result = true; // Allow the modal to close immediately
+	//		 }
+	//	 }
+	//	 return result;
+	// }
 	function on_edit_form_close_query(item) {
 		var result = true;
 		if (item.is_changing()) {
 			if (item.is_modified()) {
-				result = false; // Block modal close while waiting for user confirmation
-				item.yes_no_cancel(
-					task.language.save_changes,
+				item.yes_no_cancel(task.language.save_changes,
 					function() {
 						item.apply_record();
 					},
@@ -230,15 +252,14 @@ function Events1() { // demo
 						item.cancel_edit();
 					}
 				);
+				result = false;
 			}
 			else {
-				item.cancel(); // Cancel edit state without re-triggering close handlers
-				result = true; // Allow the modal to close immediately
+				item.cancel_edit();
 			}
 		}
 		return result;
 	}
-	
 	function on_filter_form_created(item) {
 		item.filter_options.title = item.item_caption + ' - filters';
 		item.filter_form.find("#cancel-btn").on('click.task', function() {
@@ -379,6 +400,28 @@ function Events1() { // demo
 	
 		return my_menu;
 	}
+	function duplicate_record(item) {
+		let clone_fields = {};
+	
+		item.each_field(function(f) {
+			clone_fields[f.field_name] = [f.value, f.lookup_value];
+		});
+	
+		for (let i = 1; i <= 1; i++) {
+			item.insert_record();
+	
+			for (let field_name in clone_fields) {
+				let field = item.field_by_name(field_name);
+				if (field && !field.system_field()) {
+					field.value = clone_fields[field_name][0];
+					field.lookup_value = clone_fields[field_name][1];
+				}
+			}
+			item.post();
+		}
+		item.apply();
+		item.edit();
+	}
 	this.on_page_loaded = on_page_loaded;
 	this.on_view_form_created = on_view_form_created;
 	this.on_view_form_shown = on_view_form_shown;
@@ -394,6 +437,7 @@ function Events1() { // demo
 	this.create_print_btns = create_print_btns;
 	this.translate_btns = translate_btns;
 	this.my_custom_menu = my_custom_menu;
+	this.duplicate_record = duplicate_record;
 }
 
 task.events.events1 = new Events1();
@@ -401,6 +445,7 @@ task.events.events1 = new Events1();
 function Events10() { // demo.catalogs.customers 
 
 	function on_view_form_created(item) {
+		item.paginate = false;
 		item.table_options.multiselect = false;
 		if (!item.lookup_field) {	
 			var print_btn = item.add_view_button('Print', {image: 'bi bi-printer'}),
@@ -416,7 +461,23 @@ function Events10() { // demo.catalogs.customers
 				item.refresh();
 				item.toast("Condition set where: {orop: {city: 'Toronto', country: 'Germany'}}");
 			});
-		
+			item.table_options = item.table_options || {};
+	
+			item.table_options.on_get_table_context_menu = function(dbtable, rec_no) {		
+				var items_test = dbtable.get_default_menu_items(rec_no);
+	
+				items_test.splice(1, 0, {
+					id: 'duplicate',
+					text: 'Duplicate Record',
+					icon: 'files',
+					action: function() {
+						task.duplicate_record(item, rec_no);
+						item.toast('Row duplicated!', 'success');
+					}
+				});
+	
+				return items_test;
+			};   
 	
 			item.add_view_dropdown('Actions', {
 				type: 'primary',
@@ -493,7 +554,23 @@ function Events15() { // demo.catalogs.tracks
 				}
 			});
 			item.alert('Double-click the record in the bottom table to see the invoice in which the track was sold.');
-			
+			item.table_options = item.table_options || {};
+	
+			item.table_options.on_get_table_context_menu = function(dbtable, rec_no) {		
+				var items_test = dbtable.get_default_menu_items(rec_no);
+	
+				items_test.splice(1, 0, {
+					id: 'duplicate',
+					text: 'Duplicate Record',
+					icon: 'files',
+					action: function() {
+						task.duplicate_record(item, rec_no);
+						item.toast('Row duplicated!', 'success');
+					}
+				});
+	
+				return items_test;
+			};		   
 	
 			item.table_options.multiselect = true;
 			item.add_view_button('Set media type').click(function() {
@@ -593,7 +670,7 @@ function Events15() { // demo.catalogs.tracks
 	// function on_edit_form_created(item) {
 	// }
 	function on_edit_form_created(item) {
-		item.edit_options.floating_labels = true;
+		// item.edit_options.floating_labels = true;
 		item.edit_options.width = 900;
 	}
 	
@@ -601,17 +678,17 @@ function Events15() { // demo.catalogs.tracks
 		// item.edit_form.find('input.name').width('200%');
 	
 	
-		item.create_inputs(item.edit_form.find("#edit-top"), {
-			fields: ['name'], in_well: false,
-		});
+		// item.create_inputs(item.edit_form.find("#edit-top"), {
+		//	 fields: ['name'], in_well: true,
+		// });
 	
-		item.create_inputs(item.edit_form.find("#edit-left"), {
-			fields: ['album', 'artist', 'composer', 'media_type'], in_well: false,
-		});
+		// item.create_inputs(item.edit_form.find("#edit-left"), {
+		//	 fields: ['album', 'artist', 'composer', 'media_type'], in_well: false,
+		// });
 	
-		item.create_inputs(item.edit_form.find("#edit-right"), {
-			fields: ['genre', 'milliseconds', 'bytes', 'unitprice'], in_well: false,
-		});
+		// item.create_inputs(item.edit_form.find("#edit-right"), {
+		//	 fields: ['genre', 'milliseconds', 'bytes', 'unitprice'], in_well: false,
+		// });
 	
 	}
 	this.on_view_form_created = on_view_form_created;
@@ -627,7 +704,7 @@ task.events.events15 = new Events15();
 function Events16() { // demo.journals.invoices 
 
 	function on_view_form_created(item) {
-		item.invoice_table.master_applies = false;
+		item.invoice_table.master_applies = true;
 		//set_paid_btn(item);
 	
 		item.table_options = item.table_options || {};
@@ -640,7 +717,7 @@ function Events16() { // demo.journals.invoices
 				text: 'Duplicate Record',
 				icon: 'files',
 				action: function() {
-					//duplicate_record(item, rec_no);
+					task.duplicate_record(item, rec_no);
 					item.toast('Row duplicated!', 'success');
 				}
 			});
@@ -650,6 +727,7 @@ function Events16() { // demo.journals.invoices
 	
 		item.table_options.drag_columns = true;
 	}
+	
 	
 	function set_paid_btn(item) {
 		let btn = item.add_view_button('Set paid', {type: 'primary', btn_id: 'paid-btn'});

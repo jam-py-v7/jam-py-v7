@@ -1102,48 +1102,32 @@ class Task extends AbsrtactItem {
 
     _collect_command_items(item, list) {
         let self = this;
-        if (item instanceof Group) {
-            if (item.visible) {
+        if (!item) return;
+        // In v5-to-v7 migrated apps, top-level groups might have visible: false or undefined, but their children have visible: true
+        let isGroup = item instanceof Group || (item.item_type_id && item.item_type_id <= 9);
+        let isItemOrReport = (item instanceof Item || item instanceof Report) || (item.item_type_id && item.item_type_id >= 10);
+
+        if (isGroup) {
+            if (item.items && item.items.length) {
+                item.items.forEach(function(sub) {
+                    self._collect_command_items(sub, list);
+                });
+            } else if (typeof item.each_item === 'function') {
                 item.each_item(function(sub) {
                     self._collect_command_items(sub, list);
                 });
-
-                let firstAction = null;
-                item.each_item(function(sub) {
-                    if (!firstAction) {
-                        if (sub instanceof Item && sub.visible && sub.can_view()) {
-                            firstAction = function() {
-                                sub.view(self.forms_container);
-                            };
-                        } else if (sub instanceof Report && sub.visible && sub.can_view()) {
-                            firstAction = function() {
-                                sub.print(false);
-                            };
-                        }
-                    }
-                });
-
-                if (firstAction) {
-                    let typeStr = (self.language && self.language.group) || 'Category';
-                    list.push({
-                        caption: item.item_caption || item.item_name,
-                        name: item.item_name,
-                        type: typeStr,
-                        action: firstAction,
-                        item: item
-                    });
-                }
             }
-        } else if (item instanceof Item || item instanceof Report) {
-            if (item.visible && item.can_view()) {
+        } else if (isItemOrReport) {
+            if (item.visible && item.can_view && item.can_view()) {
                 let action = null;
                 let typeStr = '';
-                if (item instanceof Item) {
+                let isReport = (item.item_type_id === 13) || (item instanceof Report);
+                if (!isReport) {
                     typeStr = (self.language && self.language.table) || 'Table / Item';
                     action = function() {
                         item.view(self.forms_container);
                     };
-                } else if (item instanceof Report) {
+                } else {
                     typeStr = (self.language && self.language.report) || 'Report';
                     action = function() {
                         item.print(false);
@@ -1182,7 +1166,7 @@ class Task extends AbsrtactItem {
         // Build modal DOM using dialog element matching Jam.py BS6 modal architecture
         let appTheme = $('html').attr('data-bs-theme') || $('body').attr('data-bs-theme') || 'light';
         let $modal = $(
-            '<dialog id="jam-command-palette-modal" class="dialog dialog-scrollable dialog-slide-up jam-modal modal" data-bs-theme="' + appTheme + '" data-bs-backdrop="false" data-bs-keyboard="false" style="max-width: 550px; width: calc(100% - 2rem); background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;">' +
+            '<dialog id="jam-command-palette-modal" class="dialog dialog-scrollable dialog-slide-up jam-modal modal" data-bs-theme="' + appTheme + '" data-bs-backdrop="false" data-bs-keyboard="false" data-bs-dismiss="dialog" style="max-width: 550px; width: calc(100% - 2rem); background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;">' +
                 '<div class="dialog-body modal-body p-0">' +
                     '<div class="modal-content shadow-lg border-0 rounded-3">' +
                         '<div class="modal-header p-3 pb-2 border-bottom">' +
@@ -1220,26 +1204,59 @@ class Task extends AbsrtactItem {
         let $list = $modal.find('#jam-command-list');
         let $closeBtn = $modal.find('#jam-command-close-btn');
 
+        // Click outside backdrop to close
+        $modal.on('click', function(e) {
+            if (e.target === modalEl) {
+                window._jam_command_palette_closing = true;
+                window._jam_suppress_table_edit = true;
+                setTimeout(() => {
+                    window._jam_command_palette_open = false;
+                    window._jam_command_palette_closing = false;
+                    window._jam_suppress_table_edit = false;
+                }, 1000);
+                bsDialog.hide();
+                setTimeout(() => {
+                    $modal.remove();
+                }, 50);
+            }
+        });
+       
+        // Also prevent modal plugin or other handlers on the element itself
+        $modal.on('keydown.dismiss.bs.dialog keyup.dismiss.bs.dialog keydown.bs.modal keyup.bs.modal', function(e) {
+            if (e.which === 27) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                return false;
+            }
+        });
+
         $closeBtn.on('click', function(e) {
             e.preventDefault();
             window._jam_command_palette_closing = true;
+            window._jam_suppress_table_edit = true;
             setTimeout(() => {
                 window._jam_command_palette_open = false;
                 window._jam_command_palette_closing = false;
-            }, 300);
+                window._jam_suppress_table_edit = false;
+            }, 1000);
             bsDialog.hide();
         });
 
         // PREVENT Native <dialog> escape cancel event
         modalEl.addEventListener('cancel', function(e) {
             e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
             window._jam_command_palette_closing = true;
+            window._jam_suppress_table_edit = true;
             setTimeout(() => {
                 window._jam_command_palette_open = false;
                 window._jam_command_palette_closing = false;
-            }, 300);
+                window._jam_suppress_table_edit = false;
+            }, 1000);
             bsDialog.hide();
-        });
+        }, true);
 
         let selectedIndex = 0;
         let filteredCommands = [...commands];
@@ -1293,10 +1310,12 @@ class Task extends AbsrtactItem {
                 e.stopImmediatePropagation();
             }
             window._jam_command_palette_closing = true;
+            window._jam_suppress_table_edit = true;
             setTimeout(() => {
                 window._jam_command_palette_open = false;
                 window._jam_command_palette_closing = false;
-            }, 300);
+                window._jam_suppress_table_edit = false;
+            }, 1000);
             if (filteredCommands.length && selectedIndex >= 0 && selectedIndex < filteredCommands.length) {
                 let cmd = filteredCommands[selectedIndex];
                 $input.blur();
@@ -1357,12 +1376,7 @@ class Task extends AbsrtactItem {
             } else if (e.key === 'Enter') {
                 executeSelected(e);
             } else if (e.key === 'Escape') {
-                window._jam_command_palette_closing = true;
-                setTimeout(() => {
-                    window._jam_command_palette_open = false;
-                    window._jam_command_palette_closing = false;
-                }, 300);
-                bsDialog.hide();
+                // Do not close on Escape anymore
             }
         });
 

@@ -288,14 +288,21 @@ class DBAbstractInput {
             self.focus_in(e);
         });
 
-//        this.$input.on('blur.bs6_field', function(e) {
-//            setTimeout(function() {
-//                if (!self.dropdown || !self.dropdown.mousedover) {
-//                    self.focus_out(e);
-//                }
-//            }, 150);
-//        });
-        this.$input.on('blur.bs6_field', function(e) {
+        /*this.$input.on('blur.bs6_field', function(e) {
+            setTimeout(function() {
+                if (!self.dropdown || !self.dropdown.mousedover) {
+                    self.focus_out(e);
+                }
+            }, 150);
+        });*/
+		
+		//fix
+		this.$input.on('blur.bs6_field', function(e) {
+            setTimeout(function() {
+                if (!self.dropdown || !self.dropdown.mousedover) {
+                    self.focus_out(e);
+                }
+            }, 150);
             if (self.dropdown && self.dropdown.mousedover) {
                 // keep the old deferral only for dropdown-item clicks
                 setTimeout(function() {
@@ -306,7 +313,7 @@ class DBAbstractInput {
             } else {
                 self.focus_out(e);
             }
-        });
+		});
 
         this.$input.on('mousedown.bs6_field', function(e) {
             self.mouseIsDown = true;
@@ -639,11 +646,15 @@ class DBAbstractInput {
             format = task.locale.D_T_FMT.replace(/%/g, "").replace(/M/g, "i");
         }
 
-        //modal form container
+        //dialog and drawe container
         var $dialog = this.$input.closest('dialog.dialog');
+		var $drawer =  this.$input.closest('.drawer');
+
         if ($dialog.length) {
             container = $dialog;
-        } else {
+        }	else if ($drawer.length) {
+			container = $drawer;
+		} else {
             container = $('body');
         }
 				
@@ -672,27 +683,6 @@ class DBAbstractInput {
 		this.$last_btn.click(function(e) {
 			input_datepicker.toggle();
 		});
-
-        /*this.$input.Zebra_DatePicker({
-            first_day_of_week: parseInt(task.language.week_start, 10),
-            format: format,
-            days: task.language.days_min.slice(1, -1).split(','),
-            months: task.language.months.slice(1, -1).split(','),
-            months_abbr: task.language.months_short.slice(1, -1).split(','),
-            show_icon: true,
-            inside: true,
-            open_icon_only: true,
-            lang_clear_date: task.language.delete,
-            show_clear_date: false,
-            show_select_today: task.language.today,
-            container: container,
-            default_position: 'icon_top_right',
-            onSelect: function(dateString, dateObj, instance) {
-                self.field.value = instance;
-            }
-        });
-
-        $('.Zebra_DatePicker_Icon').attr("tabindex", "-1");*/
     }
 
     select_value() {

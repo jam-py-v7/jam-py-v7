@@ -81,7 +81,7 @@ function Events0() { // app_builder
 		});
 	}
 	
-	function on_page_loaded(task)  {
+	function on_page_loaded(task) {
 		var items,
 			error,
 			fields;
@@ -146,7 +146,6 @@ function Events0() { // app_builder
 			};
 	
 			$("#content").show();
-			$("title").text(task.language.Application_builder);
 			$("#title").text(task.language.Application_builder);
 			if (task.safe_mode) {
 				$("#user-info").text(task.user_info.role_name + ' ' + task.user_info.user_name);
@@ -248,10 +247,11 @@ function Events0() { // app_builder
 			// Clear dynamic pixel heights set by jQuery/Jam.py
 			task.tree_panel.css({'height': '', 'min-height': '', 'max-height': ''});
 			task.right_panel.css({'height': '', 'min-height': '', 'max-height': ''});
+			task.left_panel.css({'padding-top': '20px !imporant'});
 			if (task.btns_panel) task.btns_panel.css({'height': '', 'min-height': '', 'max-height': ''});
 			dbtree.css({'height': '', 'min-height': '', 'max-height': ''});
 			dbtree.show();
-			return; // Exit early to prevent layout thrashing
+			return;
 		}
 	
 		if (task.tree_panel.outerHeight(true) !== height) {
@@ -267,16 +267,38 @@ function Events0() { // app_builder
 	
 	function resize_item(task, height) {
 		var dbtable = $('#center-panel .dbtable'),
-			footer_height = $('#center-panel .form-footer').outerHeight(true),
+			footer = $('#center-panel .form-footer:visible'),
+			footer_height = footer.length ? footer.outerHeight(true) : 0,
+			panel_height = height || task.center_panel.height(),
+			target_height,
 			table;
+	
 		$('#center-panel .form-header').hide();
-		if (dbtable.length) {
+	
+		if (dbtable.length && panel_height > 0) {
 			table = dbtable.data('dbtable');
-			console.log(table);
-			if (table.height() !== height - footer_height) {
-				table.height(height - footer_height - 20);
+			target_height = Math.max(panel_height - footer_height - 10, 200);
+			if (table && table.height() !== target_height) {
+				table.height(target_height);
 			}
 		}
+		/*var dbtable = $('#center-panel .dbtable'),
+			footer = $('#center-panel .form-footer:visible'),
+			footer_height = footer.length ? footer.outerHeight(true) : 45,
+			panel_height = height || $('#center-panel').innerHeight(),
+			target_height,
+			table;
+	
+		$('#center-panel .form-header').hide();
+	
+		if (dbtable.length && panel_height > 0) {
+			table = dbtable.data('dbtable');
+			// Subtract 20px top padding + footer height + 10px breathing room
+			target_height = Math.max(panel_height - footer_height - 20, 200);
+			if (table && table.height() !== target_height) {
+				table.height(target_height);
+			}
+		}*/
 	}
 	
 	function resize_editor(task, height) {
@@ -456,6 +478,7 @@ function Events0() { // app_builder
 		}
 		item.paginate = false;
 		if (item.view_form.hasClass('modal-form')) {
+			item.table_options.multiselect = false;
 			item.view_form.find("#select-btn").on('click.task', function() {item.set_lookup_field_value();});
 			item.view_options.width = 1170;
 			table_height = 480;
@@ -488,11 +511,10 @@ function Events0() { // app_builder
 			item.view_form.find(".modal-body").css('padding', 0);
 			$("#title-left").html('<h5 class="editor-title">' + '<span>' + task.cur_item_title + '</span>' + '</h5>');
 			item.view_form.find("#select-btn").hide()
-			//table_height = task.center_panel.height() - 104;
-	
-			var window_height = $(window).height() - ($('#task-tabs').offset().top + $('#task-tabs').outerHeight(true)) - 30;
-				table_height = window_height - 100;
-				
+			table_height = task.center_panel.height() - 104;
+			// item.view_form.find("#title-right").addClass('admin-task-info');
+			var panel_h = task.center_panel.height() || ($(window).height() - 60);
+			table_height = Math.max(panel_h - 104, 200);
 			update_task_info(task);
 		}
 	
@@ -534,6 +556,7 @@ function Events0() { // app_builder
 		open_item(item);
 		create_print_btns(item);
 		translate_btns(item.view_form.find('.form-footer'));
+	
 		return true;
 	}
 	
@@ -774,7 +797,8 @@ function Events0() { // app_builder
 	
 	function prepare_files(task) {
 		if (task.server('prepare_files')) {
-			task.alert('Files generated')
+			task.alert('Files generated');
+			task.warning('Files generated');
 		}
 	}
 	
@@ -1116,13 +1140,13 @@ function Events3() { // sys_items
 				'f_visible', 'f_keep_history', 'f_edit_lock', 'f_copy_of'];
 			item.edit_options.fields = ['f_name', 'f_item_name', 'f_table_name'];
 			if (item.task._manual_update) {
-				item.sys_fields.view_options.fields = ['f_name', 'f_field_name',  'f_db_field_name',
+				item.sys_fields.view_options.fields = ['id', 'f_name', 'f_field_name',  'f_db_field_name',
 					'f_data_type', 'f_size', 'f_required', 'f_read_only', 'f_object',
 					'f_object_field', 'f_master_field', 'f_enable_typehead',
 					'f_lookup_values'];//, 'f_alignment', 'f_default'];
 			}
 			else {
-				item.sys_fields.view_options.fields = ['f_name', 'f_field_name', 'f_db_field_name',
+				item.sys_fields.view_options.fields = ['id', 'f_name', 'f_field_name', 'f_db_field_name',
 					'f_data_type', 'f_size', 'f_required', 'f_read_only', 'f_object',
 					'f_object_field', 'f_master_field', 'f_enable_typehead',
 					'f_lookup_values'];//, 'f_alignment', 'f_default'];
@@ -1646,7 +1670,7 @@ function Events3() { // sys_items
 		}
 	}
 	
-	function update_field_selections(item, creating, added_id, deleted_id) {
+	/*function update_field_selections(item, creating, added_id, deleted_id) {
 		let result = item.selections.slice(),
 			clone = item.clone();
 		if (deleted_id) {		
@@ -1681,6 +1705,45 @@ function Events3() { // sys_items
 				}
 			}
 		}
+		return result;
+	}*/
+	
+	function update_field_selections(item, creating, added_id, deleted_id) {
+		let result = item.selections.slice(),
+			clone = item.clone();
+	
+		if (deleted_id) {		
+			clone.each(function(c) {
+				let index = result.indexOf(c.id.value);
+				if (index !== -1 && c.f_master_field.value === deleted_id) {
+					result.splice(index, 1);
+				}
+			});
+		}
+	
+		if (added_id) {
+			if (clone.locate('id', added_id)) {
+				let index,
+					master_id = clone.f_master_field.value;
+	
+				if (master_id) {
+					index = result.indexOf(master_id);
+					if (index === -1) {
+						if (!creating) {
+							let fields_clone = task.sys_items.sys_fields.clone();
+							if (fields_clone.locate('id', master_id)) {
+								return result;
+							}
+						}
+						let added_index = result.indexOf(added_id);
+						if (added_index !== -1) {
+							result.splice(added_index, 1);
+						}
+					}
+				}
+			}
+		}
+	
 		return result;
 	}
 	
@@ -2472,8 +2535,9 @@ function Events3() { // sys_items
 		item.task.sys_filters.set_where({owner_rec_id: item.id.value});
 		item.task.sys_filters.set_order_by(['f_index']);
 		item.task.sys_filters.view_options.fields = ['f_name', 'f_filter_name', 'f_type', 'f_field', 'f_visible'];
-		item.task.sys_filters.edit_options.fields = ['f_field', 'f_name', 'f_filter_name', 'f_type', 'f_placeholder',
-			'f_help', 'f_visible'];
+		//item.task.sys_filters.edit_options.width = 900;
+		//item.task.sys_filters.edit_options.fields = ['f_field', 'f_name', 'f_filter_name', 'f_type', 'f_placeholder',
+		//	'f_help', 'f_visible'];
 		item.task.sys_filters.view_options.title = item.task.language.Filters + ' <span class="text-muted">' + 
 			item.f_item_name.value + '</span>' + help_link;
 		item.task.sys_filters.view();
@@ -3473,7 +3537,7 @@ function Events00() { // app_builder.catalogs.sys_tasks
 	}
 	
 	function display_fields(item) {
-		return;
+		//return;
 		item.each_field(function(f) {
 			if (f.read_only) {
 				f.hide(true);
@@ -3886,7 +3950,7 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 	}, true);
 	
 	function show_tab(task, tag) {
-		$('ul#task-tabs li button').removeClass('active');
+		/*$('ul#task-tabs li button').removeClass('active');
 		$('ul#task-tabs li button#' + tag).addClass('active');
 		if (tag === 'admin') {
 			$('#tab-content #code-editor').hide();
@@ -3899,11 +3963,29 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 		task.resize_elements(task);
 		if (tag !== 'admin') {
 			select_editor(task, tag);
+		}*/
+	
+		$('ul#task-tabs li button').removeClass('active');
+		$('ul#task-tabs li button#' + tag).addClass('active');
+	
+		if (tag === 'admin') {
+			$('#tab-content #code-editor').hide();
+			$('#tab-content #admin').show();
+			task.resize_elements(task);
+		} else {
+			$('#tab-content #admin').hide();
+			$('#tab-content #code-editor').show();
+			
+			// 1. Build/attach model and info-tabs DOM first
+			select_editor(task, tag);
+			
+			// 2. Measure and lock heights AFTER all tab DOM elements are created and visible
+			task.resize_elements(task);
 		}
 	}
 	
 	function show_editor(task, info) {
-		var tag = info.tag;
+		/*var tag = info.tag;
 		if (task.tabs[tag]) {
 			show_tab(task, tag);
 		}
@@ -3911,6 +3993,22 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 			$('ul#task-tabs').append(
 				'<li class="nav-item" role="editortab">' +
 					'<button class="nav-link active" id="' + tag + '" data-bs-toggle="tab" type="button" role="tab">' +
+						'<span> ' + info.name + ' </span><i class="bi bi-x-lg close-editor-btn ms-1"></i>' +
+					'</button>' +
+				'</li>'
+			);
+			task.tabs[tag] = info;
+			show_tab(task, tag);
+		}*/
+	
+		var tag = info.tag;
+		if (task.tabs[tag]) {
+			show_tab(task, tag);
+		} else {
+			// Removed data-bs-toggle="tab" so Bootstrap does not override tab switching/focus
+			$('ul#task-tabs').append(
+				'<li class="nav-item" role="editortab">' +
+					'<button class="nav-link active" id="' + tag + '" type="button" role="tab">' +
 						'<span> ' + info.name + ' </span><i class="bi bi-x-lg close-editor-btn ms-1"></i>' +
 					'</button>' +
 				'</li>'
@@ -3970,14 +4068,42 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 	
 	
 	function do_init_editor(task) {
-		let theme = getAceTheme(task.sys_params.f_ace_theme.value);
-	
+		/*let theme = getAceTheme(task.sys_params.f_ace_theme.value);
 		task.editor = monaco.editor.create(document.getElementById("editor"), {
 			value: "",
 			language: "plaintext",
 			theme: theme,
 			automaticLayout: true
+		});*/
+	
+		let theme = getAceTheme(task.sys_params.f_ace_theme.value);
+	
+		const editorBox = document.getElementById("editor-box");
+		const editorEl = document.getElementById("editor");
+	
+		editorBox.style.display = "flex";
+		editorBox.style.flexDirection = "column";
+		editorBox.style.overflow = "hidden";
+	
+		editorEl.style.flex = "1 1 auto";
+		editorEl.style.minHeight = "0";
+		editorEl.style.width = "100%";
+	
+		task.editor = monaco.editor.create(editorEl, {
+			value: "",
+			language: "plaintext",
+			theme: theme
 		});
+	
+		// Automatically match Monaco to #editor-box whenever #editor-box resizes
+		if (window.ResizeObserver) {
+			const ro = new ResizeObserver(() => {
+				if (task.editor && $(editorBox).is(':visible')) {
+					task.editor.layout();
+				}
+			});
+			ro.observe(editorBox);
+		}
 	}
 	
 	function init_editor(task) {
@@ -4097,7 +4223,6 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 			else if (info.ext === "css") language = "css";
 	
 			model = monaco.editor.createModel(info.doc, language);
-	
 			info.model = model;
 	
 			create_info_tabs(task, tag);
@@ -4106,11 +4231,12 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 			model = info.model;
 		}
 	
-		task.editor.setModel(model);
-	
 		if (typeof info.initialVersionId === 'undefined') {
-			info.initialVersionId = info.model.getAlternativeVersionId();
+			info.initialVersionId = model.getAlternativeVersionId();
 		}
+	
+		task.currentTag = tag;
+		task.editor.setModel(model);
 	
 		if (info.viewState) {
 			task.editor.restoreViewState(info.viewState);
@@ -4118,25 +4244,22 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 		task.editor.focus();
 	
 		show_info_tabs(task, info);
-		update_buttons(task);
-		task.resize_elements(task);
+		update_buttons(task); 
+		task.resize_elements(task);*/
 	
-		task.currentTag = tag;*/
 		var info = task.tabs[tag],
 			model;
 	
-		// --- save current tab view state before switching ---
-		if (task.editor && task.currentTag) {
-			const currentInfo = task.tabs[task.currentTag];
-			if (currentInfo) {
-				currentInfo.viewState = task.editor.saveViewState();
-			}
+		// 1. Save current tab view state prior to switching model
+		if (task.editor && task.currentTag && task.tabs[task.currentTag]) {
+			task.tabs[task.currentTag].viewState = task.editor.saveViewState();
 		}
 	
 		if (task.editor === undefined) {
-			init_editor(task); // must call monaco.editor.create(...)
+			init_editor(task);
 		}
 	
+		// 2. Initialize or fetch model
 		if (!info.model) {
 			var language = "plaintext";
 			if (info.ext === "py") language = "python";
@@ -4148,37 +4271,37 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 			info.model = model;
 	
 			create_info_tabs(task, tag);
-			$(task.editor.getDomNode()).focus();
 		} else {
 			model = info.model;
 		}
 	
-		// Set initialVersionId for tab before attaching model to prevent race condition
 		if (typeof info.initialVersionId === 'undefined') {
 			info.initialVersionId = model.getAlternativeVersionId();
 		}
 	
-		// Remember which tag is active BEFORE setting model and updating buttons
 		task.currentTag = tag;
 	
-		// Attach model
+		// 3. Attach model
 		task.editor.setModel(model);
 	
-		// --- restore cursor/scroll state for this tab ---
-		if (info.viewState) {
-			task.editor.restoreViewState(info.viewState);
-		}
-		task.editor.focus();
-	
-		// Jam.py UI helpers
+		// 4. Update side info panels
 		show_info_tabs(task, info);
-		update_buttons(task); // Now accurately updates ok-btn for the selected tab
-		task.resize_elements(task);
+		update_buttons(task);
+	
+		// 5. Force Monaco layout calculation and restore viewState/focus after paint
+		requestAnimationFrame(function() {
+			if (task.editor) {
+				task.editor.layout();
+				if (info.viewState) {
+					task.editor.restoreViewState(info.viewState);
+				}
+				task.editor.focus();
+			}
+		});
 	}
 	
-	
 	function show_info_tabs(task, info) {
-		task.code_editor.find("#editor-tabs").detach();
+		/*task.code_editor.find("#editor-tabs").detach();
 		task.code_editor.find('#left-box').append(info.editor_tabs);
 		add_tree(task, task.task_dict, "task");
 		if ($('#editor-tabs li button#fields').length && info.item_id) {
@@ -4195,6 +4318,28 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 			task.code_editor.find("#left-box").hide();
 		}
 		else {
+			task.code_editor.find("#left-box").show();
+		}*/
+		
+		if (info.editor_tabs) {
+			task.code_editor.find("#editor-tabs").detach();
+			task.code_editor.find('#left-box').append(info.editor_tabs);
+		}
+		
+		if ($('#editor-tabs li button#fields').length && info.item_id) {
+			if (info.table_id) {
+				info.fields = task.task_item_fields[info.table_id];
+			} else {
+				info.fields = task.task_item_fields[info.item_id];
+			}
+			add_tree(task, info.fields, "fields");
+		}
+	
+		info_tab_clicked(task, $('#editor-tabs li button.active'));
+	
+		if (info.name === 'project.css') {
+			task.code_editor.find("#left-box").hide();
+		} else {
 			task.code_editor.find("#left-box").show();
 		}
 	}
@@ -4776,7 +4921,7 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 	}
 	
 	function resize(task, height) {
-		if (task.code_editor.is(':visible')) {
+		/*if (task.code_editor.is(':visible')) {
 			var footer = task.code_editor.find('.editor-footer'),
 				center_box = task.code_editor.find("#center-box"),
 				editor_box = task.code_editor.find("#editor-box"),
@@ -4803,8 +4948,31 @@ function Events04() { // app_builder.catalogs.sys_code_editor
 			info_grids.show();
 			update_tab_height(task);
 			if (task.editor) {
-				// task.editor.resize();
+				task.editor.resize();
 			}
+		}*/
+	
+		if (task.code_editor.is(':visible')) {
+			var footer = task.code_editor.find('.editor-footer'),
+				center_box = task.code_editor.find("#center-box"),
+				editor_box = task.code_editor.find("#editor-box"),
+				left_box = task.code_editor.find('#left-box'),
+				editor_tabs = task.code_editor.find('#editor-tabs'),
+				info_grids = task.code_editor.find('#info-grids'),
+				tabs_height = task.code_editor.find('ul.nav-tabs').outerHeight() || 0,
+				search_height = task.code_editor.find('.info-search-box').outerHeight(true) || 0;
+	
+			var centerTop = center_box.offset().top;
+			var footerHeight = footer.length ? footer.outerHeight(true) : 0;
+			var availableHeight = Math.max(150, Math.floor($(window).height() - centerTop - footerHeight - 12));
+	
+			center_box.css('height', availableHeight + 'px');
+			editor_box.css('height', availableHeight + 'px');
+			left_box.css('height', availableHeight + 'px');
+			editor_tabs.css('height', availableHeight + 'px');
+			info_grids.css('height', Math.max(50, availableHeight - tabs_height - search_height - 10) + 'px');
+	
+			update_tab_height(task);
 		}
 	}
 	
@@ -6219,6 +6387,7 @@ function Events23() { // app_builder.details.sys_filters
 	}
 	
 	function on_edit_form_created(item) {
+		//item.edit_options.width = 750;
 		item.edit_form.find('textarea.f_help').attr('rows', 3).height(40);
 		update_multi_select_all(item);
 	}
@@ -6248,6 +6417,7 @@ function Events23() { // app_builder.details.sys_filters
 	function on_field_changed(field, lookup_item) {
 		var fields,
 			item = field.owner;
+	
 		if (field.field_name === 'f_field') {
 			fields = item.task.sys_fields.copy();
 			fields.set_where({id: field.value});
@@ -6256,20 +6426,110 @@ function Events23() { // app_builder.details.sys_filters
 			item.f_filter_name.value = fields.f_field_name.value;
 			item.f_help.value = fields.f_help.value;
 		}
+	
+		if (field.field_name === 'f_joined_filter') {
+			if (field.value) {
+				fields = item.task.sys_fields.copy();
+				fields.set_where({id: item.f_field.value});
+				fields.open();
+	
+				//autofill if reverse join is false
+				if (!item.f_reverse_join.value) {
+					const items = task.sys_items.copy();
+					items.set_where({id: fields.owner_rec_id.value});
+					items.open();
+	
+					item.f_lookup_filter_item.value = items.id.value;
+					item.f_lookup_filter_item.lookup_value = items.f_item_name.value;
+				}
+	
+				item.f_lookup_filter_item.read_only = false;
+				item.f_lookup_filter_item.required = true;
+				item.f_reverse_join.read_only = false;
+	
+				item.f_lookup_filter_item1.read_only = false;
+				item.f_lookup_filter_field1.read_only = false;
+				item.f_lookup_filter_item1.required = true;
+				item.f_lookup_filter_field1.required = true;
+	
+				item.f_lookup_filter_item2.read_only = false;
+				item.f_lookup_filter_field2.read_only = false;
+				item.f_lookup_filter_item3.read_only = false;
+				item.f_lookup_filter_field3.read_only = false;
+			}   else {
+				item.f_lookup_filter_item.read_only = true;
+				item.f_lookup_filter_item.required = false;
+				item.f_lookup_filter_item.value = null;
+				item.f_reverse_join.value = false;
+				item.f_reverse_join.read_only = true;
+	
+				item.f_lookup_filter_item1.read_only = true;
+				item.f_lookup_filter_field1.read_only = true;
+				item.f_lookup_filter_item1.required = false;
+				item.f_lookup_filter_item1.value = null;
+				item.f_lookup_filter_field1.required = false;
+				item.f_lookup_filter_field1.value = null
+	
+				item.f_lookup_filter_item2.read_only = true;
+				item.f_lookup_filter_item2.value = null;
+				item.f_lookup_filter_field2.read_only = true;
+				item.f_lookup_filter_field2.value = null;
+				item.f_lookup_filter_item3.read_only = true;
+				item.f_lookup_filter_item3.value = null;
+				item.f_lookup_filter_field3.read_only = true;
+				item.f_lookup_filter_field3.value = null;
+			}
+		}
 	//	update_multi_select_all(item);
 	}
 	
 	function on_field_select_value(field, lookup_item) {
-		var items,
-			item = field.owner;
+		//var items,
+		const item = field.owner;
 		if (field.field_name === 'f_field') {
-			items = item.copy();
-			lookup_item.set_where({
+			//items = item.copy();
+			
+			/*lookup_item.set_where({
 				owner_rec_id: item.task.sys_items.id.value,
 				f_master_field__isnull: true
+			});*/
+			lookup_item.set_where({
+				owner_rec_id: item.task.sys_items.id.value,
 			});
-			lookup_item.set_view_fields(['f_field_name', 'f_name']);
+			lookup_item.set_view_fields(['f_field_name', 'f_name', 'owner_rec_id']);
 			lookup_item.set_order_by(['f_field_name']);
+		}
+	
+		if (field.field_name === 'f_lookup_filter_field1') {
+			lookup_item.set_where({
+				owner_rec_id: item.f_lookup_filter_item1.value,
+			});
+			lookup_item.set_view_fields(['f_field_name', 'f_name', 'owner_rec_id']);
+			lookup_item.set_order_by(['f_field_name']);
+		}
+	
+		if (field.field_name === 'f_lookup_filter_field2') {
+			lookup_item.set_where({
+				owner_rec_id: item.f_lookup_filter_item2.value,
+			});
+			lookup_item.set_view_fields(['id', 'f_field_name', 'f_name', 'owner_rec_id']);
+			lookup_item.set_order_by(['f_field_name']);
+		}
+	
+		if (field.field_name === 'f_lookup_filter_field3') {
+			lookup_item.set_where({
+				owner_rec_id: item.f_lookup_filter_item3.value
+			});
+			lookup_item.set_view_fields(['id', 'f_field_name', 'f_name', 'owner_rec_id']);
+			lookup_item.set_order_by(['f_field_name']);
+		}
+	
+		if (['f_lookup_filter_item', 'f_lookup_filter_item1', 'f_lookup_filter_item2', 'f_lookup_filter_item3'].includes(field.field_name)) {
+			lookup_item.set_where({type_id__in: [item.task.item_types.ITEM_TYPE, task.item_types.TABLE_TYPE], 
+				table_id: 0, f_copy_of__isnull: true, f_virtual_table__isnull: true
+			});
+			lookup_item.set_view_fields(['id', 'f_item_name', 'f_table_name']);
+			lookup_item.set_order_by(['id']);
 		}
 	}
 	
@@ -6283,6 +6543,54 @@ function Events23() { // app_builder.details.sys_filters
 		});
 		item.apply();
 	}
+	
+	function on_edit_form_shown(item) {
+		if (!item.is_new()) {
+			if (item.f_joined_filter.value) {
+				item.f_lookup_filter_item.required = true;
+				item.f_lookup_filter_item.read_only = false;
+				item.f_reverse_join.read_only = false;
+	
+				item.f_lookup_filter_item1.read_only = false;
+				item.f_lookup_filter_field1.read_only = false;
+				item.f_lookup_filter_item1.required = true;
+				item.f_lookup_filter_field1.required = true;
+	
+				item.f_lookup_filter_item2.read_only = false;
+				item.f_lookup_filter_field2.read_only = false;
+				item.f_lookup_filter_item3.read_only = false;
+				item.f_lookup_filter_field3.read_only = false;
+			}   else {
+				item.f_lookup_filter_item.required = false;
+				item.f_lookup_filter_item.read_only = true;
+				item.f_reverse_join.read_only = true;
+	
+				item.f_lookup_filter_item1.read_only = true;
+				item.f_lookup_filter_field1.read_only = true;
+				item.f_lookup_filter_item1.required = false;
+				item.f_lookup_filter_field1.required = false;
+	
+				item.f_lookup_filter_item2.read_only = true;
+				item.f_lookup_filter_field2.read_only = true;
+				item.f_lookup_filter_item3.read_only = true;
+				item.f_lookup_filter_field3.read_only = true;
+			}
+		}   else {
+			item.f_lookup_filter_item.required = false;
+			item.f_lookup_filter_item.read_only = true;
+			item.f_reverse_join.read_only = true;
+	
+			item.f_lookup_filter_item1.read_only = true;
+			item.f_lookup_filter_field1.read_only = true;
+			item.f_lookup_filter_item1.required = false;
+			item.f_lookup_filter_field1.required = false;
+	
+			item.f_lookup_filter_item2.read_only = true;
+			item.f_lookup_filter_field2.read_only = true;
+			item.f_lookup_filter_item3.read_only = true;
+			item.f_lookup_filter_field3.read_only = true;
+		}
+	}
 	this.on_view_form_created = on_view_form_created;
 	this.on_view_form_shown = on_view_form_shown;
 	this.on_edit_form_created = on_edit_form_created;
@@ -6292,6 +6600,7 @@ function Events23() { // app_builder.details.sys_filters
 	this.on_field_changed = on_field_changed;
 	this.on_field_select_value = on_field_select_value;
 	this.on_view_form_close_query = on_view_form_close_query;
+	this.on_edit_form_shown = on_edit_form_shown;
 }
 
 task.events.events23 = new Events23();
@@ -6543,7 +6852,7 @@ function Events26() { // app_builder.catalogs.sys_items.sys_fields
 			{fields: ['f_image_camera'], col_count: 1, label_size: 2});
 		item.create_inputs(intface.find("#image-interface3"),
 			{fields: ['f_image_placeholder']});
-		item.create_inputs(calculation, {fields: ['f_calc_item', 'f_calc_lookup_field', 'f_calc_field', 'f_calc_op']});
+		item.create_inputs(calculation, {fields: ['f_empty_calc', 'f_calc_item', 'f_calc_lookup_field', 'f_calc_field', 'f_calc_op']});
 	
 		update_read_only(item);
 		update_iterface_tab(item);
@@ -6610,6 +6919,22 @@ function Events26() { // app_builder.catalogs.sys_items.sys_fields
 		else {
 			item.edit_form.find('h4.modal-title').html(caption + link);
 		}
+	
+		if (!item.is_new()) {
+			if (item.f_empty_calc.value) {
+				item.f_calc_item.read_only = true;
+				item.f_calc_lookup_field.read_only = true;
+			}	else {
+				item.f_calc_item.read_only = false;
+				item.f_calc_lookup_field.read_only = false;
+			}
+	
+			if (item.f_calc_item.value) {
+				item.f_empty_calc.read_only = true;
+			}	else {
+				item.f_empty_calc.read_only = false;
+			}
+		}
 	}
 	
 	function on_after_open(item) {
@@ -6634,6 +6959,7 @@ function Events26() { // app_builder.catalogs.sys_items.sys_fields
 			id_value,
 			where;
 		lookup_item.table_options.sortable = true;
+		lookup_item.table_options.multiselect = false;
 		if (lookup_item.item_name === 'sys_items') {
 			lookup_item.set_view_fields(['id', 'f_item_name', 'f_name']);
 			}
@@ -6996,32 +7322,38 @@ function Events26() { // app_builder.catalogs.sys_items.sys_fields
 					}
 				}
 				else if (field.field_name === 'f_calc_item') {
-					item.f_object.value = null;
-					item.f_object_field.value = null;
-					item.f_object_field1.value = null;
-					item.f_object_field2.value = null;
-					item.f_lookup_values.value = null;
-					item.f_master_field.value = null;
-					item.f_lookup_values.value = null;
-					item.f_calc_field.value = null;
-					item.f_calc_op.value = null;
-					item.f_calc_lookup_field.value = null;
 					if (field.value) {
-						let owner_id = item.owner.id.value;
-						if (item.owner.f_copy_of.value) {
-							owner_id = item.owner.f_copy_of.value;
+						item.f_empty_calc.read_only = true;
+						item.f_object.value = null;
+						item.f_object_field.value = null;
+						item.f_object_field1.value = null;
+						item.f_object_field2.value = null;
+						item.f_lookup_values.value = null;
+						item.f_master_field.value = null;
+						item.f_lookup_values.value = null;
+						item.f_calc_field.value = null;
+						item.f_calc_op.value = null;
+						item.f_calc_lookup_field.value = null;
+						if (field.value) {
+							let owner_id = item.owner.id.value;
+							if (item.owner.f_copy_of.value) {
+								owner_id = item.owner.f_copy_of.value;
+							}
+							let fields = task.sys_fields.copy({handlers: false});
+							fields.set_where({
+								owner_rec_id: item.f_calc_item.value,
+								f_object: owner_id,
+								f_master_field__isnull: true
+							});
+							fields.open()
+							if (fields.rec_count === 1) {
+								item.f_calc_lookup_field.value = fields.id.value;
+								item.f_calc_lookup_field.lookup_value = fields.f_field_name.value;
+							}
 						}
-						let fields = task.sys_fields.copy({handlers: false});
-						fields.set_where({
-							owner_rec_id: item.f_calc_item.value,
-							f_object: owner_id,
-							f_master_field__isnull: true
-						});
-						fields.open()
-						if (fields.rec_count === 1) {
-							item.f_calc_lookup_field.value = fields.id.value;
-							item.f_calc_lookup_field.lookup_value = fields.f_field_name.value;
-						}
+					}	else {
+						item.f_empty_calc.read_only = false;
+						item.f_calc_lookup_field.value = null;
 					}
 				}
 				else if (field.field_name === 'f_calc_field') {
@@ -7046,6 +7378,21 @@ function Events26() { // app_builder.catalogs.sys_items.sys_fields
 						item.f_data_type.value = task.consts.INTEGER;
 					}
 					item.f_alignment.value = task.consts.ALIGN_RIGHT;
+				}
+				else if (field.field_name === 'f_empty_calc') {
+					if (field.value) {
+						item.f_calc_lookup_field.value = null;
+						item.f_calc_lookup_field.read_only = true;
+						item.f_calc_item.read_only = true;
+						item.f_calc_field.read_only = true;
+						item.f_calc_op.read_only = true;
+					}	else {
+						item.f_calc_lookup_field.read_only = false;
+						item.f_calc_item.read_only = false;
+						item.f_calc_field.read_only = false;
+						item.f_calc_op.read_only = false;
+					}
+	
 				}
 				if (field === item.f_data_type || field === item.f_object || field === item.f_lookup_values) {
 						item.f_alignment.value = get_alignment(item);

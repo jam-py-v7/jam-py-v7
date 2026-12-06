@@ -2,15 +2,17 @@
 <html lang="en" data-bs-theme="light">
     <head>
         <meta charset="utf-8">
-        <title>Jam.py demo</title>
+        <title>Jam.py app</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="icon" href="static/img/j.png" type="image/png">
         <link href="jam/css/bs6/bootstrap.css" rel="stylesheet">
-        <link href="jam/css/bs6/bootstrap-icons.css" rel="stylesheet" >
-        <!-- <link href="jam/css/zebra_datepicker/bootstrap/zebra_datepicker.css" rel="stylesheet"> -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
         <link href="jam/css/bs6/jam-datepicker_v1.8.css" rel="stylesheet">
         <link href="jam/css/bs6/jam_bs6.css" rel="stylesheet">
         <link href="css/project.css" rel="stylesheet">
+
+        <link href="css/jam-pivot_v1.3.css" rel="stylesheet">
+        <link href="css/jam-kanban_v2.2.css" rel="stylesheet">
         
         <script type="importmap">
             {
@@ -57,32 +59,30 @@
                     </dialog>
                 </div>
             </nav>
-
-            <div id="content">
-            </div>
+            
+            <div id="content"></div>
         </div>
 
-
-        <!-- <script src="jam/js/jquery.js"></script> -->
         <script src="jam/js/jquery-4.0.0.min.js"></script>
         <script src="jam/js/jquery-migrate-4-0-2.min.js"></script>
-        <script type="module" src="jam/js/bs6/bootstrap.bundle.js"></script> 
-        <!-- <script src="jam/js/zebra_datepicker.js"></script> -->
         <script src="jam/js/jam-datepicker_v1.8.js"></script>
         <script src="jam/js/jquery.maskedinput.js"></script>
         <script type="module" src="jam/js/jam_bs6.js"></script>
-        <script src="static/js/Chart.min.js"></script>
         
+        <script>
+            $(document).ready(function(){
+                task.load();
+            });
+        </script>
+
         <script type="module">
             import * as bootstrap from 'bootstrap';
             window.bootstrap = bootstrap;
 
-            // Ensure the offcanvas drawer works (Bootstrap 6 Drawer component)
             const drawerEl = document.getElementById('navbarNavMenu');
             if (drawerEl) {
                 bootstrap.Drawer.getOrCreateInstance(drawerEl);
             }
-            // Add explicit toggle for the hamburger button to work on all screen sizes
             const togglerBtn = document.querySelector('.navbar-toggler');
             if (togglerBtn && drawerEl) {
                 togglerBtn.addEventListener('click', function(e) {
@@ -96,9 +96,6 @@
                     }
                 });
             }
-            $(document).ready(function(){
-                task.load();
-            });
         </script>
     </body>
 </html>

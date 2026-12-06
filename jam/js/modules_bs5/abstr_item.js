@@ -901,7 +901,6 @@ class AbsrtactItem {
 					key_suffix += '.' + options.item_options.tab_id;
 				}
 			}
-			if (form_type) {
             let can_close = this._process_event(options.form_type, 'close_query');
             if (can_close !== false && this[form_name]) {
                 form.data('_closing', true);
@@ -938,7 +937,6 @@ class AbsrtactItem {
                     }
                 }
             }
-			}
         }
     }
 

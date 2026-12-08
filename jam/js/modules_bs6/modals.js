@@ -173,7 +173,7 @@ class ModalForm {
 
         // Draggable dialog header logic
         let header = this.$modal.find('.form-header').get(0);
-        let dragHandle = this.$modal.find('.form-header-title').get(0);
+        let dragHandle = this.$modal.find('.form-header').get(0);
 
         if (header && dragHandle) {
             let modal = this.$modal.get(0),

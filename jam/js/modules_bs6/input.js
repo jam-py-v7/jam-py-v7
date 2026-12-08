@@ -296,24 +296,16 @@ class DBAbstractInput {
             }, 150);
         });*/
 		
-		//fix
-		this.$input.on('blur.bs6_field', function(e) {
-            setTimeout(function() {
-                if (!self.dropdown || !self.dropdown.mousedover) {
-                    self.focus_out(e);
-                }
-            }, 150);
-            if (self.dropdown && self.dropdown.mousedover) {
-                // keep the old deferral only for dropdown-item clicks
-                setTimeout(function() {
-                    if (!self.dropdown || !self.dropdown.mousedover) {
-                        self.focus_out(e);
-                    }
-                }, 150);
+        this.$input.on('blur.bs6_field', function(e) {
+            const next = e.relatedTarget;
+            const toDropdown = next && self.dropdown && self.dropdown.$menu &&
+                               self.dropdown.$menu[0].contains(next);
+            if (toDropdown) {
+                setTimeout(function() { self.focus_out(e); }, 150);
             } else {
                 self.focus_out(e);
             }
-		});
+        });
 
         this.$input.on('mousedown.bs6_field', function(e) {
             self.mouseIsDown = true;

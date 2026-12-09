@@ -566,6 +566,7 @@ dialog > .alert-stack {
 
 dialog.jam-modal {
     overflow: visible;
+	--bs-dialog-backdrop-blur: 0px !important;
 }
 
 .alert-absolute {
@@ -833,6 +834,7 @@ dialog.drawer {
     box-shadow: 0 0 1.5rem rgba(0, 0, 0, 0.5);
     padding: 0 !important;
     transition: transform 0.3s ease-in-out;
+	--bs-drawer-backdrop-blur: 0 !important;
 }
 
 [data-bs-theme="dark"] dialog.drawer {

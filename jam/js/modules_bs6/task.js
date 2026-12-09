@@ -594,7 +594,8 @@ class Task extends AbsrtactItem {
                 default_content.append(options.splash_screen)
             }
             if (this.forms_in_tabs) {
-                this.init_tabs(container, {hide: true});
+                //this.init_tabs(container, {hide: true});
+				this.init_tabs(container, $.extend({hide: true}, options && options.tab_options));
             }
         }
     }
@@ -760,7 +761,8 @@ class Task extends AbsrtactItem {
                 splash_screen: undefined,
                 view_first: false,
                 create_single_group: false,
-                create_group_for_single_item: false
+                create_group_for_single_item: false,
+                tab_options: undefined
             };
         if (arguments.length === 2) {
             options = arguments[1];
@@ -768,7 +770,7 @@ class Task extends AbsrtactItem {
         }
         options = $.extend({}, default_options, options);
 
-        this.set_forms_container(forms_container, {splash_screen: options.splash_screen});
+        this.set_forms_container(forms_container, {splash_screen: options.splash_screen, tab_options: options.tab_options});
 		
         custom_menu = options.custom_menu;
         if (!custom_menu) {
@@ -898,7 +900,7 @@ class Task extends AbsrtactItem {
         let item_name = tab.find('button').attr('id'),
             tab_pane = this._tab_pane(tab),
             tab_div = tab.parent().parent();
-        tab_div.find('> ul.nav-tabs > li > button').removeClass('active');
+        tab_div.find('> ul.nav > li > button').removeClass('active');
         tab_div.find('> div.tab-content > div.tab-pane').removeClass('active');
         tab.find('button').addClass('active');
         tab_pane.addClass('active').addClass('show').trigger('tab_active_changed');
@@ -919,7 +921,7 @@ class Task extends AbsrtactItem {
 
     _check_tabs_empty(container) {
         var tabs = container.find('> .tabs-div');
-        if (tabs.find('> ul.nav-tabs > li').length) {
+        if (tabs.find('> ul.nav > li').length) {
             tabs.show();
         }
         else {
@@ -928,7 +930,8 @@ class Task extends AbsrtactItem {
     }
 
     show_tab(container, tab_id) {
-        var tab = container.find('> .tabs-div > ul.nav-tabs > li > button#' + tab_id);
+       // var tab = container.find('> .tabs-div > ul.nav-tabs > li > button#' + tab_id);
+	   var tab = container.find('> .tabs-div > ul.nav > li > button#' + tab_id);
         if (tab.length) {
             this._show_tab(tab.parent());
         }
@@ -957,7 +960,8 @@ class Task extends AbsrtactItem {
     }
 
     close_tab(container, tab_id) {
-        var tab = container.find('> .tabs-div > ul.nav-tabs > li button#' + tab_id);
+        //var tab = container.find('> .tabs-div > ul.nav-tabs > li button#' + tab_id);
+		var tab = container.find('> .tabs-div > ul.nav > li button#' + tab_id);
         if (tab.length) {
             this._close_tab(tab.parent());
         }
@@ -969,7 +973,8 @@ class Task extends AbsrtactItem {
             default_options = {
                 tab_content: true,
                 consistent_height: false,
-                hide: false
+                hide: false,
+				nav_class: 'nav nav-tabs'
             }
         options = $.extend({}, default_options, options);
         div = $('<div class="tabs-div">');
@@ -981,7 +986,8 @@ class Task extends AbsrtactItem {
         if (options.hide) {
             div.hide();
         }
-        div.append('<ul class="nav nav-tabs" role="tablist">');
+        //div.append('<ul class="nav nav-tabs" role="tablist">');
+		div.append('<ul class="' + options.nav_class + '" role="tablist">');
         if (options.tab_content) {
             div.append('<div class="tab-content">');
         }
@@ -989,7 +995,8 @@ class Task extends AbsrtactItem {
     }
 
     can_add_tab(container) {
-        return container.find('> .tabs-div  > ul.nav-tabs').length > 0
+        //return container.find('> .tabs-div  > ul.nav-tabs').length > 0;
+		return container.find('> .tabs-div  > ul.nav').length > 0;
     }
 
     add_tab(container, tab_name, options) {
@@ -1010,7 +1017,8 @@ class Task extends AbsrtactItem {
         if (!options) {
             options = {};
         }
-        tabs = container.find('> .tabs-div > ul.nav-tabs');
+        //tabs = container.find('> .tabs-div > ul.nav-tabs');
+		tabs = container.find('> .tabs-div > ul.nav');
         if (tabs.length) {
             active_tab = tabs.find('> li > button.active');
             if (active_tab) {

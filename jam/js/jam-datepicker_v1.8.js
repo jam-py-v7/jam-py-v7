@@ -138,6 +138,9 @@
                     return this.options.container;
                 }
             }
+            // For Bootstrap 6 modals / dialogs, the scrolling container is `.modal-body` inside the `<dialog>`
+            const modalBody = this.element ? this.element.closest('.modal-body, .dialog-body') : null;
+            if (modalBody) return modalBody;
             const dialogParent = this.element ? this.element.closest('dialog, .modal-content, .modal') : null;
             return dialogParent || document.body;
         }
@@ -603,23 +606,53 @@
                 const containerRect = containerNode.getBoundingClientRect();
                 const inputRect = this.element.getBoundingClientRect();
 
+                const widgetHeight = this.widget.offsetHeight || 370;
+                const widgetWidth = this.widget.offsetWidth || 320;
+
+                // Compute position relative to the scrollable container (.modal-body or containerNode)
                 const relativeTop = inputRect.top - containerRect.top + containerNode.scrollTop;
-                
-                if (this.options.position === 'top') {
-                    this.widget.style.top = `${containerNode.scrollTop + 10}px`;
-                } else {
-                    this.widget.style.top = `${relativeTop + inputRect.height + 4}px`;
+                const relativeLeft = inputRect.left - containerRect.left + containerNode.scrollLeft;
+
+                // Viewport boundary collision check inside the container / modal body
+                const spaceBelow = containerRect.height - (inputRect.bottom - containerRect.top);
+                const spaceAbove = inputRect.top - containerRect.top;
+
+                let pos = this.options.position;
+                if (pos === 'auto') {
+                    pos = (spaceBelow < widgetHeight && spaceAbove > spaceBelow) ? 'above' : 'below';
                 }
 
-                const relativeLeft = inputRect.left - containerRect.left;
-                this.widget.style.left = `${Math.max(10, relativeLeft)}px`;
+                let finalTop;
+                if (pos === 'top' || pos === 'above') {
+                    finalTop = relativeTop - widgetHeight - 4;
+                    if (finalTop < containerNode.scrollTop) {
+                        // Fallback below input if no room above
+                        finalTop = relativeTop + inputRect.height + 4;
+                    }
+                } else {
+                    finalTop = relativeTop + inputRect.height + 4;
+                    // If overflowing bottom of container and space above is better, place above
+                    if ((finalTop + widgetHeight) > (containerNode.scrollTop + containerRect.height) && spaceAbove > spaceBelow) {
+                        finalTop = relativeTop - widgetHeight - 4;
+                    }
+                }
+
+                let finalLeft = relativeLeft;
+                if ((finalLeft + widgetWidth) > (containerNode.scrollLeft + containerRect.width)) {
+                    finalLeft = (containerNode.scrollLeft + containerRect.width) - widgetWidth - 10;
+                }
+
+                this.widget.style.top = `${Math.max(containerNode.scrollTop, finalTop)}px`;
+                this.widget.style.left = `${Math.max(containerNode.scrollLeft + 5, finalLeft)}px`;
                 return;
             }
 
             const rect = this.element.getBoundingClientRect();
             const widgetHeight = this.widget.offsetHeight || 370;
+            const widgetWidth = this.widget.offsetWidth || 320;
             const spaceBelow = window.innerHeight - rect.bottom;
             const spaceAbove = rect.top;
+            const spaceRight = window.innerWidth - rect.left;
 
             let pos = this.options.position;
 
@@ -633,7 +666,12 @@
                 this.widget.style.top = `${rect.bottom + window.scrollY + 4}px`;
             }
 
-            this.widget.style.left = `${rect.left + window.scrollX}px`;
+            let finalLeft = rect.left + window.scrollX;
+            if ((rect.left + widgetWidth) > window.innerWidth) {
+                finalLeft = window.innerWidth + window.scrollX - widgetWidth - 10;
+            }
+
+            this.widget.style.left = `${Math.max(window.scrollX + 5, finalLeft)}px`;
         }
 
         show() {

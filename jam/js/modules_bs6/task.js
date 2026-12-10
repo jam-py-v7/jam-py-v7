@@ -879,16 +879,33 @@ class Task extends AbsrtactItem {
     }
 
     _focus_element($element) {
-        let focusable_elements;
-        if (this.media === 0) {
-            focusable_elements = this._focusable_elements($element, true);
+        let $header = $element.find('.form-header').first();
+        if ($header.length) {
+            $header.attr('tabindex', '-1');
+            $header.get(0).focus({ preventScroll: true });
+        } else {
+            let focusable_elements;
+            if (this.media === 0) {
+                focusable_elements = this._focusable_elements($element, true);
+            }
+            if (focusable_elements && focusable_elements.length) {
+                focusable_elements[0].focus({ preventScroll: true });
+            }
+            else if ($element && $element.length) {
+                $element.get(0).focus({ preventScroll: true });
+            }
         }
-        if (focusable_elements && focusable_elements.length) {
-            focusable_elements[0].focus();
+        let scrollParent = $element.closest('.dialog-scrollable, .modal-body, .modal, .dialog');
+        if (!scrollParent.length) {
+            scrollParent = $element.find('.dialog-scrollable, .modal-body').first();
         }
-        else {
-            $element.focus();
-        }
+        setTimeout(() => {
+            if (scrollParent.length) {
+                scrollParent.scrollTop(0);
+            } else {
+                $element.scrollTop(0);
+            }
+        }, 0);
     }
 
     _tab_pane(tab) {

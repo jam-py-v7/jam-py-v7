@@ -35,7 +35,7 @@ export const initMethods = {
         this.$element = $('<div class="dbtable">');
 
         this.$element.addClass(item.item_name);
-        this.$element.append($('<div class="table-container" style="overflow-x:auto;">'));
+        this.$element.append($('<div class="table-container table-card" style="overflow-x:auto;">'));
         this.$element.append($('<div class="paginator text-center">'));
 
         if (this.options.table_class) {
@@ -1022,6 +1022,9 @@ export const initMethods = {
     },
 
     init_table() {
+        if (!this.item) {
+            return;
+        }
         if (!this.item._page_changed) {
             this.init_fields();
             this._sorted_fields = this.item._open_params.__order;
@@ -1698,6 +1701,9 @@ export const initMethods = {
      },
 
     init_table() {
+        if (!this.item) {
+            return;
+        }
         if (!this.item._page_changed) {
             this.init_fields();
             this._sorted_fields = this.item._open_params.__order;

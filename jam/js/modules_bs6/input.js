@@ -278,7 +278,11 @@ class DBAbstractInput {
         let field_mask = this.field.field_mask || this.field.get_mask();
         if (field_mask) {
             try {
-                self.$input.mask(field_mask);
+                if (typeof Inputmask !== 'undefined') {
+                    Inputmask(field_mask).mask(self.$input[0]);
+                } else {
+                    self.$input.mask(field_mask);
+                }
             } catch (e) {}
         }
 
@@ -287,15 +291,7 @@ class DBAbstractInput {
         this.$input.on('focus.bs6_field', function(e) {
             self.focus_in(e);
         });
-
-        /*this.$input.on('blur.bs6_field', function(e) {
-            setTimeout(function() {
-                if (!self.dropdown || !self.dropdown.mousedover) {
-                    self.focus_out(e);
-                }
-            }, 150);
-        });*/
-		
+	
         this.$input.on('blur.bs6_field', function(e) {
             const next = e.relatedTarget;
             const toDropdown = next && self.dropdown && self.dropdown.$menu &&

@@ -4,15 +4,13 @@
         <meta charset="utf-8">
         <title>Jam.py app</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="icon" href="static/img/j.png" type="image/png">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="icon" href="static/img/jam-logo.png" type="image/png">
         <link href="jam/css/bs6/bootstrap.css" rel="stylesheet">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+        <link href="jam/css/bs6/font/bootstrap-icons.css" rel="stylesheet">
         <link href="jam/css/bs6/jam-datepicker_v1.8.css" rel="stylesheet">
         <link href="jam/css/bs6/jam_bs6.css" rel="stylesheet">
         <link href="css/project.css" rel="stylesheet">
-
-        <link href="css/jam-pivot_v1.3.css" rel="stylesheet">
-        <link href="css/jam-kanban_v2.2.css" rel="stylesheet">
         
         <script type="importmap">
             {
@@ -26,27 +24,25 @@
         <div id="container" class="container" style="display: none">
             <nav class="navbar lg:navbar-expand bg-1 fg-2">
                 <div class="container-fluid">
+                    <a class="navbar-brand">
+                        <img src="static/img/jam-logo.png" alt="Logo" width="30" height="30" >
+                        <span id="app-title" ></span>
+                    </a>
                     <button id="navbarDrawerToggle" class="btn-icon navbar-toggler" type="button" aria-controls="navbarNavMenu" aria-expanded="false" aria-label="Toggle navigation">
                         <span class="navbar-toggler-icon" aria-hidden="true"></span>
                     </button>
-                    <dialog class="drawer drawer-end" id="navbarNavMenu" aria-labelledby="navbarNavMenuLabel">
+                    <dialog class="drawer drawer-end" tabindex="-1" id="navbarNavMenu" aria-labelledby="navbarNavMenuLabel" data-bs-auto-close="outside">
                         <div class="drawer-header">
                             <h5 class="drawer-title" id="navbarNavMenuLabel">Menu</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
                         </div>
                         <div class="drawer-body">
-                            <span id="app-title" class="navbar-brand mb-0 h1"></span>
                             <ul id="menu" class="navbar-nav me-auto">
                             </ul>
-                            <div id="user_info_menu" class="d-flex pe-2 justify-content-end align-items-center gap-2 d-none">
+                            <div class="d-flex pe-2 justify-content-end align-items-center gap-2">
                                 <div>
-                                    <button id="command_palete_btn" type="button" class="theme-success btn-subtle btn-sm">
-                                        <i class="bi bi-command me-1"></i>
-                                        <span class="">Ctrl+K Command palette</span>
-                                    </button>
-                                    
-                                    <button class="theme-primary border-0 bg-transparent p-0" type="button" data-bs-toggle="menu" aria-expanded="false" id="user-avatar-btn" title="User menu">
-                                        <span class="avatar avatar-lg avatar-subtle theme-primary" id="user-avatar-initials">AA</span>
+                                    <button class="avatar avatar-subtle theme-primary border-0 bg-transparent p-0" type="button" data-bs-toggle="menu" aria-expanded="false" id="user-avatar-btn" title="User menu">
+                                        <span class="avatar avatar-subtle theme-primary" id="user-avatar-initials">DK</span>
                                     </button>
                                     <div class="menu">
                                         <a class="menu-item" href="#" id="menu-pass-change"><i class="bi bi-key me-2"></i>Change password</a>
@@ -66,7 +62,7 @@
         <script src="jam/js/jquery-4.0.0.min.js"></script>
         <script src="jam/js/jquery-migrate-4-0-2.min.js"></script>
         <script src="jam/js/jam-datepicker_v1.8.js"></script>
-        <script src="jam/js/jquery.maskedinput.js"></script>
+        <script src="jam/js/inputmask.js"></script> <!-- new plugin -->
         <script type="module" src="jam/js/jam_bs6.js"></script>
         
         <script>

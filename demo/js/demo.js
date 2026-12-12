@@ -6,7 +6,7 @@ function Events1() { // demo
 	function on_page_loaded(task) { 
 		$("#app-title").text(task.item_caption); 
 	
-	   if (task.settings.SMALL_FON) {
+	   if (task.settings.SMALL_FONT) {
 			$('html').css('font-size', '13px');
 		}
 		if (task.full_width) {
@@ -28,7 +28,7 @@ function Events1() { // demo
 		task.create_menu($("#menu"), $("#content"), {
 			splash_screen: '<h1 class="text-center">Jam.py Demo Application</h1>',
 			view_first: true,
-			custom_menu: my_custom_menu()
+			// custom_menu: my_custom_menu()
 		});
 	
 		$("#menu-right #admin a").click(function(e) {
@@ -422,6 +422,51 @@ function Events1() { // demo
 		item.apply();
 		item.edit();
 	}
+	
+	document.addEventListener('pointerdown', function(e) {
+	
+		const handle = e.target.closest(
+			'dialog.jam-modal .form-header-title'
+		);
+	
+		if (!handle) return;
+	
+		const dialog = handle.closest('dialog.jam-modal');
+		if (!dialog) return;
+	
+		const rect = dialog.getBoundingClientRect();
+	
+		const startX = e.clientX;
+		const startY = e.clientY;
+	
+		const startLeft = rect.left;
+		const startTop = rect.top;
+	
+		dialog.style.margin = '0';
+		dialog.style.position = 'fixed';
+		dialog.style.left = startLeft + 'px';
+		dialog.style.top = startTop + 'px';
+	
+		handle.style.cursor = 'grabbing';
+	
+		function move(ev) {
+			dialog.style.left =
+				startLeft + ev.clientX - startX + 'px';
+	
+			dialog.style.top =
+				startTop + ev.clientY - startY + 'px';
+		}
+	
+		function stop() {
+			document.removeEventListener('pointermove', move);
+			document.removeEventListener('pointerup', stop);
+			handle.style.cursor = 'grab';
+		}
+	
+		document.addEventListener('pointermove', move);
+		document.addEventListener('pointerup', stop);
+	
+	});
 	this.on_page_loaded = on_page_loaded;
 	this.on_view_form_created = on_view_form_created;
 	this.on_view_form_shown = on_view_form_shown;

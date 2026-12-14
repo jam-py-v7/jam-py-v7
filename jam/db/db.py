@@ -801,9 +801,9 @@ class AbstractDB(object):
         else:
             value = self.convert_field_value(field, value)
         sql = '%s %s %s' % (cond_field_name, filter_sign, sql_literal)
-        if field.data_type == consts.BOOLEAN and value == 0 and filter_sign == '=':
-            value = '1'
-            sql = self.IS_DISTINCT_FROM % (cond_field_name, sql_literal)
+        if field.data_type == consts.BOOLEAN and filter_sign == '=':
+            if value in (0, '0', False, 'False', 'false'):
+                sql = '(%s = %s OR %s IS NULL)' % (cond_field_name, sql_literal, cond_field_name)
         if filter_sign == '<>':
             sql = self.IS_DISTINCT_FROM % (cond_field_name, sql_literal)
         return sql, value

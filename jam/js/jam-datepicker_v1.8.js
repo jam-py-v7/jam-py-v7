@@ -105,15 +105,62 @@
 
             let parsed = new Date(val);
 
+            if (val.includes('.')) {
+                const parts = val.split(/[\s\/\-\.]+/);
+                const isDMY = /^[dD]/.test(this.options.format);
+                const dayPart = isDMY ? parts[0] : parts[1];
+                const monthPart = isDMY ? parts[1] : parts[0];
+                const yearPart = parts[2];
+
+                const d1 = dayPart !== undefined ? parseInt(dayPart, 10) : 1;
+                const m1 = monthPart !== undefined ? parseInt(monthPart, 10) - 1 : 0;
+                let y1 = yearPart !== undefined ? parseInt(yearPart, 10) : new Date().getFullYear();
+                if (y1 < 100) y1 += 2000;
+
+                const h1 = parts[3] ? parseInt(parts[3], 10) : 0;
+                const min1 = parts[4] ? parseInt(parts[4], 10) : 0;
+
+                if (!isNaN(y1) && !isNaN(m1) && !isNaN(d1)) {
+                    parsed = new Date(y1, m1, d1, h1, min1);
+                }
+            }
+
             if (isNaN(parsed.getTime())) {
                 const parts = val.split(/[\s\/\-\:]+/);
-                if (parts.length >= 3) {
-                    let m = parseInt(parts[0], 10) - 1;
-                    let d = parseInt(parts[1], 10);
-                    let y = parseInt(parts[2], 10);
-                    let h = parts[3] ? parseInt(parts[3], 10) : 0;
-                    let min = parts[4] ? parseInt(parts[4], 10) : 0;
+                const formatTokens = (this.options.format || '').match(/YYYY|MM|DD|Y|m|d|H|mm|M|h/g) || ['YYYY', 'MM', 'DD'];
+
+                let y = NaN, m = NaN, d = NaN, h = 0, min = 0;
+                formatTokens.forEach((token, idx) => {
+                    if (parts[idx] !== undefined) {
+                        const num = parseInt(parts[idx], 10);
+                        if (/^Y/.test(token)) y = num;
+                        else if (token === 'MM' || token === 'm') m = num - 1;
+                        else if (token === 'DD' || token === 'd') d = num;
+                        else if (/^H$|^h/i.test(token)) h = num;
+                        else if (token === 'mm' || token === 'M') min = num;
+                    }
+                });
+
+                if (!isNaN(y) && !isNaN(m) && !isNaN(d)) {
+                    if (y < 100) y += 2000;
                     parsed = new Date(y, m, d, h, min);
+                } else {
+                    let isDMY = /^[dD]/.test(this.options.format);
+                    let dayPart = isDMY ? parts[0] : parts[1];
+                    let monthPart = isDMY ? parts[1] : parts[0];
+                    let yearPart = parts[2];
+
+                    let d1 = dayPart !== undefined ? parseInt(dayPart, 10) : 1;
+                    let m1 = monthPart !== undefined ? parseInt(monthPart, 10) - 1 : 0;
+                    let y1 = yearPart !== undefined ? parseInt(yearPart, 10) : new Date().getFullYear();
+                    if (y1 < 100) y1 += 2000;
+
+                    let h1 = parts[3] ? parseInt(parts[3], 10) : 0;
+                    let min1 = parts[4] ? parseInt(parts[4], 10) : 0;
+
+                    if (!isNaN(y1) && !isNaN(m1) && !isNaN(d1)) {
+                        parsed = new Date(y1, m1, d1, h1, min1);
+                    }
                 }
             }
 

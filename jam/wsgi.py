@@ -400,11 +400,24 @@ class App(object):
                 return self.serve_page(builder_login_path, login_params)
 
     def serve_prog_file(self, request, environ, file_name):
+        original_path = environ['PATH_INFO']
         base, ext = os.path.splitext(file_name)
-        if consts.COMPRESSED_JS and ext and ext in ['.js', '.css'] and file_name != 'project.css':
+
+        if (consts.COMPRESSED_JS and
+                ext in ('.js', '.css') and
+                file_name != 'project.css'):
+
             min_file_name = base + '.min' + ext
-            environ['PATH_INFO'] = environ['PATH_INFO'].replace(file_name, min_file_name)
-        # Just return the fileserver directly which handles the path resolution
+            min_path = environ['PATH_INFO'].replace(file_name, min_file_name)
+            print(min_path)
+            # Try minified file first
+            environ['PATH_INFO'] = min_path
+
+            try:
+                return self.fileserver(environ, start_response)
+            except Exception:
+                environ['PATH_INFO'] = original_path
+
         return self.fileserver
 
     def on_jam_file(self, request, environ, file_name):

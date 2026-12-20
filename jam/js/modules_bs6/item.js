@@ -4097,8 +4097,8 @@ class Item extends AbsrtactItem {
                     btn.before(result);
                 }
                 else {
-                    container.append(result);
-                    container.append(menu);
+                    container.prepend(result);
+                    result.after(menu);
                 }
             }
         }
@@ -4701,9 +4701,12 @@ class Item extends AbsrtactItem {
             if (item_field) {
                 lookup_value = this._find_lookup_value(item_field, lookup_field);
             }
-            if (lookup_field.owner && lookup_field.owner.is_changing && !lookup_field.owner.is_changing()) {
-                lookup_field.owner.edit();
-            }
+            //if (lookup_field.owner && lookup_field.owner.is_changing && !lookup_field.owner.is_changing()) {
+            //    lookup_field.owner.edit();
+            //}
+			if (lookup_field._owner_is_item() && lookup_field.owner && !lookup_field.owner.is_changing()) {
+				lookup_field.owner.edit();
+			}
             if (this.lookup_field.data_type === consts.KEYS) {
                 this.selections = [this._primary_key_field.value];
             }

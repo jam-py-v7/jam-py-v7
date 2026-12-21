@@ -4,11 +4,10 @@
         <meta charset="utf-8">
         <title>Application builder</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="icon" href="jam/img/j.png" type="image/png">
+        <link rel="icon" href="jam/img/jam-logo.png" type="image/png">
         <link href="jam/css/bs5/bootstrap-cerulean.css" rel="stylesheet">
         <link href="jam/css/bs5/bootstrap-icons.css" rel="stylesheet">
         <link href="jam/css/bs5/jam-builder-theme.css" rel="stylesheet">
-        <link href="jam/css/datepicker.css" rel="stylesheet">
         <link href="jam/css/jam.css" rel="stylesheet">
         <link href="jam/css/admin.css" rel="stylesheet">
     </head>
@@ -18,39 +17,31 @@
             <div id="content" style="display: none">
                 <header class="builder-topbar">
                     <div class="builder-brand">
-                        <span class="builder-brand-mark"><i class="bi bi-boxes"></i></span>
-                        <span>Jam.py <span class="fw-normal text-body-secondary">Builder</span></span>
+                        <!-- <span class="builder-brand-mark"><i class="bi bi-boxes"></i></span> -->
+						<img src="jam/img/jam-logo.png" alt="Logo" width="30" height="30" >
+                        <span>Jam.py <span class="fw-normal text-body-secondary">Application builder</span></span>
                     </div>
 
                     <div class="builder-status-wrap">
                         <div id="builder-status" class="d-flex align-items-center gap-2">
                             <div id="project-mode" class="text-danger fw-semibold"></div>
-                            <div class="builder-user-area d-flex align-items-center gap-2">
-                                <span id="user-info" class="small text-body-secondary"></span>
-                                <span class="text-body-tertiary">•</span>
-                                <a href="#" id="log-out" class="small link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover" style="display: none">Logout</a>
-                            </div>
                         </div>
                     </div>
 
                     <div class="builder-topbar-spacer"></div>
-                    <div class="builder-quick-actions d-none d-lg-flex align-items-center gap-1">
-                        <div class="btn-group btn-group-sm" role="group" aria-label="Developer shortcuts">
-                            <button type="button" id="builder-shortcut-templates" class="btn btn-outline-secondary"
-                                    title="Templates — F9">
-                                <i class="bi bi-filetype-txt"></i><span class="d-none d-xl-inline ms-1">Templates</span>
-                            </button>
-                            <button type="button" id="builder-shortcut-lookups" class="btn btn-outline-secondary"
-                                    title="Lookup lists — Ctrl+Alt+L">
-                                <i class="bi bi-card-list"></i><span class="d-none d-xl-inline ms-1">Lookups</span>
-                            </button>
-                            <button type="button" id="builder-shortcut-css" class="btn btn-outline-secondary"
-                                    title="Project CSS — F11">
-                                <i class="bi bi-filetype-css"></i><span class="d-none d-xl-inline ms-1">CSS</span>
-                            </button>
-                        </div>
-                        <span class="builder-hint ms-1"><i class="bi bi-search me-1"></i>Ctrl+Shift+E</span>
-                    </div>
+					<div class="builder-user-area d-flex align-items-center gap-2">
+						<div class="user-avatar rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 30px; height: 30px; font-size: 0.9rem;">
+							<i class="bi bi-person-fill"></i>
+						</div>
+						<div class="d-flex flex-column">
+							<span id="user-info" class="fw-semibold text-dark text-truncate" style="max-width: 180px;">Loading...</span>
+							<span class="text-muted" style="font-size: 0.75rem;">Active Session</span>
+						</div>
+						<button type="button" id="log-out" class="btn btn-outline-danger btn-sm ms-auto d-flex align-items-center gap-1 px-2 py-1 d-none" style="font-size: 0.8rem;">
+							<i class="bi bi-box-arrow-right"></i>
+							<span>Logout</span>
+						</button>
+					</div>
                 </header>
 
                 <div class="builder-workspace-label d-flex align-items-center justify-content-between gap-2 py-2">
@@ -65,37 +56,36 @@
                         </ul>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-						<!-- <div class="builder-panel-heading d-flex align-items-center justify-content-between px-3 py-2">
-							<div class="min-w-0">
-								<div class="small fw-semibold text-uppercase text-body-secondary">Actions</div>
-								<div id="builder-inspector-context" class="small text-body-tertiary text-truncate">Select an object</div>
-							</div> -->
-							<div class="dropdown">
-								<button type="button" id="builder-inspector-options"
-										class="btn btn-sm btn-outline-secondary dropdown-toggle"
-										data-bs-toggle="dropdown" aria-expanded="false"
-										aria-label="Inspector options">
-									<i class="bi bi-box-arrow-up-right me-1"></i>&nbsp; Actions
-								</button>
-								<ul id="builder-inspector-options-menu"
-									class="dropdown-menu dropdown-menu-end shadow-sm builder-inspector-options-menu">
-									<li><span class="dropdown-item-text small text-body-secondary">No actions</span></li>
-								</ul>
-							</div>
-						<!-- </div> -->
-						
+						<div class="dropdown">
+							<button type="button" id="builder-inspector-options"
+									class="btn btn-sm btn-outline-secondary dropdown-toggle"
+									data-bs-toggle="dropdown" aria-expanded="false"
+									aria-label="Inspector options">
+								<i class="bi bi-box-arrow-up-right me-1"></i>&nbsp; 
+								<span class="d-none d-md-inline ms-1">Actions</span>
+							</button>
+							<ul id="builder-inspector-options-menu"
+								class="dropdown-menu dropdown-menu-end shadow-sm builder-inspector-options-menu">
+								<li><span class="dropdown-item-text small text-body-secondary">No actions</span></li>
+							</ul>
+						</div>
                         <div class="dropdown">
                             <button id="builder-recent-btn" class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button"
                                     data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-clock-history me-1"></i>Recent
+                                <i class="bi bi-clock-history me-1"></i>
+								<span class="d-none d-md-inline ms-1">Recent</span>
                             </button>
                             <ul id="builder-recent-menu" class="dropdown-menu dropdown-menu-end shadow-sm builder-recent-menu">
                                 <li><span class="dropdown-item-text text-body-secondary small">No recent objects</span></li>
                             </ul>
                         </div>
-                        <span class="builder-short-status small text-body-secondary d-none d-xl-inline">
-                            <i class="bi bi-command me-1"></i>Ctrl+Shift+E Explorer
-                        </span>
+                        <!-- <span class="builder-short-status small text-body-secondary d-none d-xl-inline">
+                            <i class="bi bi-command me-1"></i>Ctrl+K Command palette
+                        </span>-->
+						<button id="command_palete_btn" type="button" class="btn btn-outline-secondary">
+							<i class="bi bi-command me-1"></i>
+							<span class="d-none d-md-inline ms-1">Ctrl+K Command palette</span>
+						</button>
                     </div>
                 </div>
 
@@ -121,7 +111,7 @@
                                                 </button>
                                             </div>
                                             <div class="d-flex justify-content-between align-items-center px-1 pt-1">
-                                                <span id="builder-search-hint" class="small text-body-tertiary">Ctrl+Shift+E to focus</span>
+                                                <!-- <span id="builder-search-hint" class="small text-body-tertiary">Ctrl+Shift+E to focus</span> -->
                                                 <span id="builder-search-count" class="badge rounded-pill text-bg-light border d-none"></span>
                                             </div>
                                         </div>
@@ -197,9 +187,10 @@
                                     <span id="error-info" class="text-danger fs-5 fw-bold"></span>
                                 </div>
                                 <div>
-                                    <button type="button" id="monaco-btn" class="btn btn-outline-secondary"><i class="bi bi-search"></i> monaco_shortcuts<small class="muted">&nbsp;[Alt+U]</small></button>
-                                    <button type="button" id="find-btn" class="btn btn-outline-secondary"><i class="bi bi-search"></i> find_in_task<small class="muted">&nbsp;[Alt+F]</small></button>
-                                    <button type="button" id="ok-btn" class="btn btn-primary"><i class="bi bi-check-lg"></i> OK<small class="muted">&nbsp;[Ctrl+S]</small></button>
+									<button type="button" class="btn btn-outline-secondary d-md-none" onclick="hideLeftBox()"><i class="bi-layout-sidebar"></i></button>
+                                    <button type="button" id="monaco-btn" class="btn btn-outline-secondary"><i class="bi bi-search"></i><span class="d-none d-md-inline ms-1">&nbsp; monaco_shortcuts<small class="muted">&nbsp;[Alt+U]</small></span></button>
+                                    <button type="button" id="find-btn" class="btn btn-outline-secondary"><i class="bi-search"></i>&nbsp; find_in_task<small class="muted">&nbsp;[Alt+F]</small></button>
+                                    <button type="button" id="ok-btn" class="btn btn-primary"><i class="bi bi-check-lg"></i>&nbsp; OK<small class="muted">&nbsp;[Ctrl+S]</small></button>
                                 </div>
                             </div>
                         </div>
@@ -629,43 +620,46 @@
                         </button>
                     </div>
                 </div>
-				<!-- Command Palette Modal (Ctrl + K) -->
-				
-				<div class="modal fade" id="builder-command-palette-modal" tabindex="-1" aria-hidden="true">
-					<div class="modal-dialog modal-dialog-centered modal-lg">
-						<div class="modal-content shadow-lg border-0">
-							<div class="modal-header border-bottom p-2 px-3 bg-body-tertiary">
-								<div class="input-group input-group-merge">
-									<span class="input-group-text bg-transparent border-0 fs-5"><i class="bi bi-search text-body-tertiary"></i></span>
-									<input type="search" id="builder-command-input" class="form-control border-0 bg-transparent shadow-none fs-6" 
-										   placeholder="Type a command or search objects (e.g. Invoices, Lookups, CSS)..." autocomplete="off">
-								</div>
-								<button type="button" class="btn-close ms-2" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+			
+			<!-- Global command palette / quick search -->
+			<div class="modal fade" id="builder-command-palette-modal" tabindex="-1" aria-hidden="true">
+				<div class="modal-dialog modal-dialog-centered modal-lg">
+					<div class="modal-content shadow-lg border-0">
+						<div class="modal-header border-bottom p-2 px-3 bg-body-tertiary">
+							<div class="input-group input-group-merge">
+								<span class="input-group-text bg-transparent border-0 fs-5">
+									<i class="bi bi-search text-body-tertiary"></i>
+								</span>
+								<input type="search" id="builder-command-input"
+									   class="form-control border-0 bg-transparent shadow-none fs-6"
+									   placeholder="Type a command or search objects (e.g. Invoices, Lookups, CSS)..."
+									   autocomplete="off">
 							</div>
-							<div class="modal-body p-0" style="max-height: 420px; overflow-y: auto;">
-								<div id="builder-command-results" class="list-group list-group-flush">
-								</div>
+							<button type="button" class="btn-close ms-2" data-bs-dismiss="modal" aria-label="Close"></button>
+						</div>
+						<div class="modal-body p-0" style="max-height: 420px; overflow-y: auto;">
+							<div id="builder-command-results" class="list-group list-group-flush"></div>
+						</div>
+						<div class="modal-footer py-1 px-3 bg-body-tertiary justify-content-between small text-body-tertiary border-top">
+							<div class="d-flex align-items-center gap-3">
+								<span><kbd class="me-1">↑</kbd><kbd class="me-1">↓</kbd> Navigate</span>
+								<span><kbd class="me-1">↵</kbd> Select</span>
+								<span><kbd class="me-1">Esc</kbd> Close</span>
 							</div>
-							<div class="modal-footer py-1 px-3 bg-body-tertiary justify-content-between small text-body-tertiary border-top">
-								<div class="d-flex align-items-center gap-3">
-									<span><kbd class="me-1">↑</kbd><kbd class="me-1">↓</kbd> Navigate</span>
-									<span><kbd class="me-1">↵</kbd> Select</span>
-									<span><kbd class="me-1">Esc</kbd> Close</span>
-								</div>
-								<div>
-									<span class="fw-semibold">Jam.py Palette</span>
-								</div>
-							</div>
+							<div><span class="fw-semibold">Jam.py Palette</span></div>
 						</div>
 					</div>
 				</div>
-            </div>
+			</div>
         </div>
 
-        <script src="jam/js/jquery.js"></script>
+        <!-- <script src="jam/js/jquery.js"></script> -->
+		<script src="jam/js/jquery-4.0.0.min.js"></script>
+        <script src="jam/js/jquery-migrate-4-0-2.min.js"></script>
         <script src="jam/js/bs5/bootstrap.bundle.js"></script>
-        <script src="jam/js/zebra_datepicker.js"></script>
-        <script src="jam/js/jquery.maskedinput.js"></script>
+        <!-- <script src="jam/js/zebra_datepicker.js"></script>
+        <script src="jam/js/jquery.maskedinput.js"></script> -->
         <script type="module" src="jam/js/jam.js"></script>
         <!-- <script src="jam/js/ace/ace.js"></script> -->
         <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
@@ -723,7 +717,6 @@
             });
         </script>
 
-        <!-- Stage 2 navigation enhancement. Uses existing Jam.py builder APIs; no CRUD/action handlers are duplicated. -->
         <script src="jam/js/admin-navigation.js"></script>
 
         <script>
@@ -731,6 +724,12 @@
                 task.ID = 0; task.load();
               });
         </script>
+		
+		<script>
+			function hideLeftBox() {
+				$('#left-box').toggle();
+			}
+		</script
 
     </body>
 </html>

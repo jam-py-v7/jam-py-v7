@@ -1,5 +1,5 @@
 /*
- * Jam.py V7 Builder - modern Bootstrap 5 shell
+ * Jam.py V7 Builder - modern Bootstrap 6 shell
  * Drop-in replacement for jam/css/admin.css
  *
  * Compatibility rule:
@@ -117,7 +117,6 @@ body {
 
 #log-out:hover {
     text-decoration: underline;
-	text-color: black;
 }
 
 /* -------------------------------------------------------------
@@ -162,14 +161,17 @@ body {
 
 #admin > .table-fixed {
     height: 100%;
+    width: 100%;
     margin: 0;
     border-collapse: separate;
     border-spacing: 0;
 }
 
 #admin > .table-fixed > tbody,
-#admin > .table-fixed > tbody > tr {
+#admin > .table-fixed > tbody > tr,
+#admin > .table-fixed > tbody > tr > td {
     height: 100%;
+    vertical-align: top;
 }
 
 #left-panel {
@@ -253,9 +255,74 @@ body {
     background: var(--builder-hover);
 }
 
+/* Tree Panel Active / Selected Nodes (Light & Dark Themes) */
+[data-bs-theme="dark"] #tree-panel .dbtree .active,
+#tree-panel .dbtree .selected,
+#tree-panel .dbtree .current,
+#tree-panel .dbtree li.active > a,
+#tree-panel .dbtree li.active > span,
+#tree-panel .dbtree li.selected > a,
+#tree-panel .dbtree li.selected > span,
+#tree-panel .dbtree li.current > a,
+#tree-panel .dbtree li.current > span,
+#tree-panel .dbtree a.active,
+#tree-panel .dbtree a.selected,
+#tree-panel .dbtree a.current,
+#tree-panel .dbtree span.active,
+#tree-panel .dbtree span.selected,
+#tree-panel .dbtree span.current {
+    background-color: var(--bs-info) !important;
+    color: var(--bs-info) !important;
+    border-radius: 0.35rem;
+}
+[data-bs-theme="light"] #tree-panel .dbtree .active *,
+#tree-panel .dbtree .selected *,
+#tree-panel .dbtree .current *,
+#tree-panel .dbtree li.active > a *,
+#tree-panel .dbtree li.active > span *,
+#tree-panel .dbtree li.selected > a *,
+#tree-panel .dbtree li.selected > span *,
+#tree-panel .dbtree li.current > a *,
+#tree-panel .dbtree li.current > span *,
+#tree-panel .dbtree a.active *,
+#tree-panel .dbtree a.selected *,
+#tree-panel .dbtree a.current *,
+#tree-panel .dbtree span.active *,
+#tree-panel .dbtree span.selected *,
+#tree-panel .dbtree span.current * {
+    color: #ffffff !important;
+}
+
 /* -------------------------------------------------------------
    Context header in center
    ------------------------------------------------------------- */
+.builder-breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+}
+
+.builder-breadcrumb-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--bs-secondary-color);
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.builder-breadcrumb-link:hover {
+    color: var(--bs-body-color);
+    text-decoration: underline;
+}
+
+.builder-breadcrumb-separator {
+    color: var(--bs-tertiary-color);
+    user-select: none;
+}
+
 #center-heading {
     min-height: var(--builder-toolbar-height);
     margin: 0 !important;
@@ -270,22 +337,41 @@ body {
     color: var(--bs-body-color);
 }
 
-/*.builder-task-info {
-    max-width: 50%;
-}*/
-
-#view-panel {
-    height: calc(100% - var(--builder-toolbar-height));
+#center-panel {
+    height: 100%;
     min-height: 0;
-    overflow: auto;
+    vertical-align: top;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.builder-center-inner {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+#center-heading {
+    flex: 0 0 auto;
+    min-height: var(--builder-toolbar-height);
+    margin: 0 !important;
+    padding: 0.45rem 0.75rem;
+    border-bottom: 1px solid var(--builder-border);
     background: var(--builder-panel-bg);
 }
 
-/* Keep Jam.py generated view footers inside the available workspace from the
-   first render. The original builder recalculates heights later on resize;
-   this flex containment makes the command bar visible immediately as well. */
+#view-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--builder-panel-bg);
+}
+
 #view-panel .view-form-no-border {
-    height: 100%;
+    flex: 1 1 auto;
     min-height: 0;
     display: flex;
     flex-direction: column;
@@ -294,7 +380,26 @@ body {
 #view-panel .view-form-no-border .form-body {
     flex: 1 1 auto;
     min-height: 0;
-    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+}
+
+#view-panel .view-form-no-border .form-body .dbtable {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#view-panel .view-form-no-border .form-body .dbtable .inner-table,
+#view-panel .view-form-no-border .form-body .dbtable .table-responsive {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
 }
 
 #view-panel .view-form-no-border .form-footer {
@@ -341,26 +446,29 @@ body {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: 0.4rem;
+    flex: 0 0 auto;
     min-height: var(--builder-commandbar-height);
     padding: 0.5rem 0.75rem;
     margin: 0;
     border-top: 1px solid var(--builder-border);
     background: var(--builder-soft-bg);
+    box-sizing: border-box;
+    width: 100%;
+    z-index: 3;
 }
 
 .builder-commandbar .btn {
     margin: 0;
 }
 
-/* Preserve shortcut data in DOM but hide the visual clutter. */
 .builder-commandbar small.muted,
 .editor-footer small.muted {
     display: none;
 }
 
-/* Reports sit naturally in the command hierarchy. */
-.builder-commandbar .dropdown-menu {
+.builder-commandbar .menu {
     min-width: 12rem;
     padding: 0.35rem;
     border-color: var(--builder-border);
@@ -590,9 +698,19 @@ body {
     font-weight: 650;
 }
 
-/* -------------------------------------------------------------
-   Generated grids / forms
-   ------------------------------------------------------------- */
+/* Firefox subpixel table artifact fixes */
+@-moz-document url-prefix() {
+    #admin .table-fixed,
+    #admin .table-fixed th,
+    #admin .table-fixed td,
+    .dbtable table,
+    .dbtable th,
+    .dbtable td {
+        background-clip: padding-box;
+        background-color: var(--builder-panel-bg);
+        border-color: var(--builder-border);
+    }
+}
 .table-fixed {
     width: 100%;
     border-collapse: collapse;
@@ -663,7 +781,6 @@ p.search {
         flex: 1 1 auto;
     }
 
-    /* Keep Jam.py's existing responsive table unbinding, but make each region deliberate. */
     #admin .table-fixed,
     #admin .table-fixed > tbody,
     #admin .table-fixed > tbody > tr,
@@ -763,12 +880,12 @@ p.search {
     padding: 0.35rem;
 }
 
-.builder-inspector-options-menu .dropdown-item {
+.builder-inspector-options-menu .menu-item {
     border-radius: 0.35rem;
     padding: 0.45rem 0.6rem;
 }
 
-.builder-inspector-options-menu .dropdown-item i {
+.builder-inspector-options-menu .menu-item i {
     width: 1.2rem;
     text-align: center;
 }
@@ -784,7 +901,7 @@ p.search {
     min-width: 2.15rem;
 }
 
-.builder-recent-menu .dropdown-item {
+.builder-recent-menu .menu-item {
     white-space: normal;
     border-radius: 0.35rem;
     margin: 0.1rem 0.25rem;
@@ -830,9 +947,15 @@ p.search {
 }
 
 #builder-breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
     max-width: 100%;
-    line-height: 1.1;
+    line-height: 1.2;
     margin-bottom: 0.2rem;
+    padding: 0;
+    list-style: none;
 }
 
 .builder-breadcrumb-link {
@@ -956,29 +1079,135 @@ p.search {
 }
 
 #center-panel {
-    display: flex;
-    flex-direction: column;
-    height: calc(70vh - 20px);
+    vertical-align: top;
+    height: 100%;
     min-height: 0;
-    width: auto;
-    overflow: hidden;
+    width: 100%;
     padding: 0;
     background: var(--builder-panel-bg);
+    overflow: hidden;
+}
+
+.builder-center-inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
 }
 
 #center-panel .view-form-no-border {
     display: flex;
     flex-direction: column;
-    flex: 1;
-    min-height: 0;
-}
-
-#center-panel .modal-body {
-    flex: 1;
+    flex: 1 1 auto;
     min-height: 0;
     overflow: hidden;
 }
 
-#center-panel .form-footer {
-    flex-shrink: 0;
+#center-panel .form-body,
+#center-panel .dialog-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+
+#center-panel .form-footer,
+#center-panel .builder-commandbar {
+    flex: 0 0 auto;
+    z-index: 3;
+}
+
+/* Opaque, high-contrast Command Palette Design */
+#builder-command-palette-modal {
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.75rem;
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.35);
+    width: 100%;
+    max-width: 640px;
+    padding: 0;
+    overflow: hidden;
+}
+[data-bs-theme="light"] #builder-command-palette-modal {
+    background-color: #ffffff;
+    color: #212529;
+    border-color: #dee2e6;
+}
+[data-bs-theme="dark"] #builder-command-palette-modal {
+    background-color: #212529;
+    color: #f8f9fa;
+    border-color: #495057;
+}
+#builder-command-palette-modal::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: none;
+}
+#builder-command-palette-modal .dialog-header {
+    background: inherit;
+    border-bottom: 1px solid var(--bs-border-color);
+    padding: 1rem 1.25rem !important;
+}
+[data-bs-theme="light"] #builder-command-palette-modal .dialog-header {
+    background: #f8f9fa;
+    border-bottom-color: #dee2e6;
+}
+[data-bs-theme="dark"] #builder-command-palette-modal .dialog-header {
+    background: #2b3035;
+    border-bottom-color: #495057;
+}
+#builder-command-palette-modal .dialog-body {
+    background: inherit;
+    padding: 0.5rem !important;
+}
+#builder-command-palette-modal .list-group-item {
+    background-color: inherit !important;
+    color: inherit !important;
+    border: none !important;
+    border-radius: 0.5rem !important;
+    margin-bottom: 2px;
+    padding: 0.75rem 1rem !important;
+}
+#builder-command-palette-modal .list-group-item.active,
+#builder-command-palette-modal .list-group-item:hover {
+    background-color: var(--bs-primary) !important;
+    color: #ffffff !important;
+}
+#builder-command-palette-modal .list-group-item.active *,
+#builder-command-palette-modal .list-group-item:hover * {
+    color: var(--bs-nav-pills-link-active-bg) !important;
+}
+#builder-command-palette-modal .list-group-item.active .badge,
+#builder-command-palette-modal .list-group-item:hover .badge {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
+}
+[data-bs-theme="light"] #builder-command-palette-modal .badge.text-bg-light {
+    background-color: #f8f9fa !important;
+    color: #212529 !important;
+    border-color: #dee2e6 !important;
+}
+#builder-command-palette-modal .dialog-footer {
+    background: inherit;
+    border-top: 1px solid var(--bs-border-color);
+    padding: 0.75rem 1.25rem !important;
+    font-size: 0.8rem;
+}
+[data-bs-theme="light"] #builder-command-palette-modal .dialog-footer {
+    background: #f8f9fa;
+    border-top-color: #dee2e6;
+}
+[data-bs-theme="dark"] #builder-command-palette-modal .dialog-footer {
+    background: #2b3035;
+    border-top-color: #495057;
+}
+#builder-command-palette-modal kbd {
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    border: 1px solid var(--bs-border-color);
+    padding: 0.15rem 0.35rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
 }

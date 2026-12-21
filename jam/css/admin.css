@@ -958,7 +958,7 @@ p.search {
 #center-panel {
     display: flex;
     flex-direction: column;
-    height: calc(100vh - 50px);
+    height: calc(70vh - 20px);
     min-height: 0;
     width: auto;
     overflow: hidden;

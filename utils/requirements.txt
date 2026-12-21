@@ -1,7 +1,8 @@
 # utils/requirements.txt
 pyinstaller
-uvicorn
-asgiref
+waitress
+#uvicorn
+#asgiref
 pyinstaller-hooks-contrib
 sqlalchemy
 build
@@ -21,3 +22,4 @@ jinja2
 firebirdsql
 firebird-driver
 pyodbc
+setuptools==80.9.0

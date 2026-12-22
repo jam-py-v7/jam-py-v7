@@ -5,6 +5,14 @@ import json
 from waitress import serve
 from jam.wsgi import create_application
 
+import warnings
+
+warnings.filterwarnings(
+    "ignore",
+    message=r"pkg_resources is deprecated as an API.*",
+    category=UserWarning
+)
+
 # Get the directory where the executable is running
 if getattr(sys, 'frozen', False):
     base_dir = sys._MEIPASS

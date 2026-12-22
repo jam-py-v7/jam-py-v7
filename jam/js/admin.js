@@ -284,11 +284,11 @@ function Events0() { // app_builder
 	
 	function get_target_height(task) {
 		var center_panel = $('#center-panel'),
-			commandbar = $('#center-panel .builder-commandbar'),
+			commandbar = $('.builder-commandbar, .form-footer', task && task.cur_item && task.cur_item.view_form ? task.cur_item.view_form : document),
 			view_form = $('#center-panel .view-form-no-border, #center-panel .form'),
 			target_height;
 		if (!commandbar.length) {
-			commandbar = $('#center-panel .form-footer');
+			commandbar = $('#center-panel .builder-commandbar, #center-panel .form-footer');
 		}
 		var view_h = view_form.height() || center_panel.height() || $(window).height();
 		var cmd_h = commandbar.length ? commandbar.outerHeight(true) : 48;
@@ -4078,16 +4078,22 @@ function Events3() { // sys_items
 	}
 	
 	function filters_setup(item) {
+		try {
 		var help_link = task.help_badge('https://jampy-docs-v7.readthedocs.io/en/latest/admin/items/filters_dialog.html');
-		item.task.sys_filters.set_where({owner_rec_id: item.id.value});
-		item.task.sys_filters.set_order_by(['f_index']);
-		item.task.sys_filters.view_options.fields = ['f_name', 'f_filter_name', 'f_type', 'f_field', 'f_visible'];
-		//item.task.sys_filters.edit_options.width = 900;
-		//item.task.sys_filters.edit_options.fields = ['f_field', 'f_name', 'f_filter_name', 'f_type', 'f_placeholder',
-		//	'f_help', 'f_visible'];
-		item.task.sys_filters.view_options.title = item.task.language.Filters + ' <span class="fg-secondary">' + 
+		var filters = item.task.sys_filters.copy();
+			filters.set_where({owner_rec_id: item.id.value});
+			filters.set_order_by(['f_index']);
+			filters.view_options.fields = ['f_name', 'f_filter_name', 'f_type', 'f_field', 'f_visible'];
+			//item.task.sys_filters.edit_options.width = 900;
+			//item.task.sys_filters.edit_options.fields = ['f_field', 'f_name', 'f_filter_name', 'f_type', 'f_placeholder',
+			//	'f_help', 'f_visible'];
+			filters.view_options.title = item.task.language.Filters + ' <span class="fg-secondary">' + 
 			item.f_item_name.value + '</span>' + help_link;
-		item.task.sys_filters.view();
+			filters.view();
+		}
+		catch(error) {
+			console.log(error);
+		}
 	}
 	
 	function indices_setup(item) {

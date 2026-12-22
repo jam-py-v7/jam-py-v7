@@ -250,47 +250,14 @@ body {
     padding: 0.2rem 0.35rem;
 }
 
-#tree-panel .dbtree li > a:hover,
-#tree-panel .dbtree li > span:hover {
-    background: var(--builder-hover);
+
+
+[data-bs-theme="dark"] #tree-panel .dbtree :is(.active, .selected, .current, li.active > a, li.active > span, li.selected > a, li.selected > span, li.current > a, li.current > span, a.active, a.selected, a.current, span.active, span.selected, span.current) {
+    color: white !important;
 }
 
-/* Tree Panel Active / Selected Nodes (Light & Dark Themes) */
-[data-bs-theme="dark"] #tree-panel .dbtree .active,
-#tree-panel .dbtree .selected,
-#tree-panel .dbtree .current,
-#tree-panel .dbtree li.active > a,
-#tree-panel .dbtree li.active > span,
-#tree-panel .dbtree li.selected > a,
-#tree-panel .dbtree li.selected > span,
-#tree-panel .dbtree li.current > a,
-#tree-panel .dbtree li.current > span,
-#tree-panel .dbtree a.active,
-#tree-panel .dbtree a.selected,
-#tree-panel .dbtree a.current,
-#tree-panel .dbtree span.active,
-#tree-panel .dbtree span.selected,
-#tree-panel .dbtree span.current {
-    background-color: var(--bs-info) !important;
-    color: var(--bs-info) !important;
-    border-radius: 0.35rem;
-}
-[data-bs-theme="light"] #tree-panel .dbtree .active *,
-#tree-panel .dbtree .selected *,
-#tree-panel .dbtree .current *,
-#tree-panel .dbtree li.active > a *,
-#tree-panel .dbtree li.active > span *,
-#tree-panel .dbtree li.selected > a *,
-#tree-panel .dbtree li.selected > span *,
-#tree-panel .dbtree li.current > a *,
-#tree-panel .dbtree li.current > span *,
-#tree-panel .dbtree a.active *,
-#tree-panel .dbtree a.selected *,
-#tree-panel .dbtree a.current *,
-#tree-panel .dbtree span.active *,
-#tree-panel .dbtree span.selected *,
-#tree-panel .dbtree span.current * {
-    color: #ffffff !important;
+[data-bs-theme="light"] #tree-panel .dbtree :is(.active, .selected, .current, li.active > a, li.active > span, li.selected > a, li.selected > span, li.current > a, li.current > span, a.active, a.selected, a.current, span.active, span.selected, span.current) {
+    color: black !important;
 }
 
 /* -------------------------------------------------------------

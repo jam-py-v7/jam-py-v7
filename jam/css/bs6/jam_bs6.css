@@ -631,12 +631,20 @@ dialog.jam-modal {
     margin: 1px;
 }
 
-.dbtree li.selected > div span.tree-text {
+[data-bs-theme="light"] .dbtree li.selected > div span.tree-text {
     background-color: #e5e5e5;
 }
 
-.dbtree li.selected-focused > div span.tree-text {
+[data-bs-theme="dark"] .dbtree li.selected > div span.tree-text {
+    background-color: #7d7d7d;
+}
+
+[data-bs-theme="light"] .dbtree li.selected-focused > div span.tree-text {
     background-color: rgba(0, 0, 0, 0.1);
+}
+
+[data-bs-theme="dark"] .dbtree li.selected-focused > div span.tree-text {
+    background-color: #7d7d7d;
 }
 
 .dbtree li div span.tree-text {

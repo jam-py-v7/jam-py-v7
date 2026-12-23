@@ -160,8 +160,12 @@ class AbstractItem(object):
     def abort(self, message=''):
         raise AbortException(message)
 
-    def register(self, func):
+    def register(self, func, client=False):
         setattr(self, func.__name__, func)
+        if client:
+            if not hasattr(self, '_client_server_funcs'):
+                self._client_server_funcs = set()
+            self._client_server_funcs.add(func.__name__)
 
     def load_code(self):
         return self.item_name

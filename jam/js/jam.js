@@ -1,6 +1,6 @@
 "use strict";
 
-import Task from "./modules/task.js";
+import Task from "./modules_bs5/task.js";
 
 (function($) {
 

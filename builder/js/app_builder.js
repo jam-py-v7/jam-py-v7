@@ -81,7 +81,7 @@ function Events1() { // app_builder
 		});
 	}
 	
-	function on_page_loaded(task)  {
+	function on_page_loaded(task) {
 		var items,
 			error,
 			fields;
@@ -146,7 +146,6 @@ function Events1() { // app_builder
 			};
 	
 			$("#content").show();
-			$("title").text(task.language.Application_builder);
 			$("#title").text(task.language.Application_builder);
 			if (task.safe_mode) {
 				$("#user-info").text(task.user_info.role_name + ' ' + task.user_info.user_name);
@@ -204,6 +203,34 @@ function Events1() { // app_builder
 	
 			resize_elements(task);
 		}
+	
+		if (task.settings.SMALL_FONT) {
+			$('html').css('font-size', '13px');
+		}
+	
+		/* ~~~~ app theme setup start */
+		const updateThemeIcon = (theme) => {
+			const theme_btn_icon = $('#theme-btn').find('i');
+			if (theme === 'dark') {
+				theme_btn_icon.removeClass('bi-moon-fill').addClass('bi-sun-fill');
+			} else {
+				theme_btn_icon.removeClass('bi-sun-fill').addClass('bi-moon-fill');
+			}
+		};
+	
+		const applyTheme = (theme) => {
+			$('html').attr('data-bs-theme', theme);
+			updateThemeIcon(theme);
+		};
+	
+		applyTheme($('html').attr('data-bs-theme') || 'light');
+	
+		$('#theme-btn').on('click', function () {
+			const newTheme = $('html').attr('data-bs-theme') === 'dark' ? 'light' : 'dark';
+			applyTheme(newTheme);
+			localStorage.setItem('builder-bs-theme', newTheme);
+		});
+		/* ~~~~ app theme setup end */
 	}
 	
 	var timeOut;
@@ -231,27 +258,17 @@ function Events1() { // app_builder
 	}
 	
 	function resize_panels(task, height) {
-		/*var dbtree = $('#left-panel #tree-panel .dbtree');
-		if (task.tree_panel.outerHeight(true) !== height) {
-			dbtree.hide();
-			task.tree_panel.outerHeight(height, true);
-			task.right_panel.outerHeight(height, true);
-			height = task.tree_panel.height();
-			dbtree.outerHeight(task.tree_panel.height(), true);
-			dbtree.show();
-			task.btns_panel.outerHeight(task.right_panel.height(), true);
-		}*/
-	
 		var dbtree = $('#left-panel #tree-panel .dbtree');
 	
 		if (window.innerWidth <= 800) {
 			// Clear dynamic pixel heights set by jQuery/Jam.py
 			task.tree_panel.css({'height': '', 'min-height': '', 'max-height': ''});
 			task.right_panel.css({'height': '', 'min-height': '', 'max-height': ''});
+			task.left_panel.css({'padding-top': '20px !imporant'});
 			if (task.btns_panel) task.btns_panel.css({'height': '', 'min-height': '', 'max-height': ''});
 			dbtree.css({'height': '', 'min-height': '', 'max-height': ''});
 			dbtree.show();
-			return; // Exit early to prevent layout thrashing
+			return;
 		}
 	
 		if (task.tree_panel.outerHeight(true) !== height) {
@@ -265,17 +282,53 @@ function Events1() { // app_builder
 		}
 	}
 	
+	function get_target_height(task) {
+		var center_panel = $('#center-panel'),
+			commandbar = $('.builder-commandbar, .form-footer', task && task.cur_item && task.cur_item.view_form ? task.cur_item.view_form : document),
+			view_form = $('#center-panel .view-form-no-border, #center-panel .form'),
+			target_height;
+		if (!commandbar.length) {
+			commandbar = $('#center-panel .builder-commandbar, #center-panel .form-footer');
+		}
+		var view_h = view_form.height() || center_panel.height() || $(window).height();
+		var cmd_h = commandbar.length ? commandbar.outerHeight(true) : 48;
+		target_height = view_h - cmd_h - 10;
+		if (target_height > 780) {
+			target_height = 780;
+		}
+		if (target_height < 150) {
+			target_height = 200;
+		}
+		return target_height;
+	}
+	
 	function resize_item(task, height) {
-		var dbtable = $('#center-panel .dbtable'),
-			footer_height = $('#center-panel .form-footer').outerHeight(true),
+		var center_panel = $('#center-panel'),
+			dbtable = $('#center-panel .dbtable'),
+			form_body = $('#center-panel .form-body'),
+			view_form = $('#center-panel .view-form-no-border, #center-panel .form'),
+			target_height,
 			table;
+	
 		$('#center-panel .form-header').hide();
+	
+		target_height = get_target_height(task);
+	
 		if (dbtable.length) {
 			table = dbtable.data('dbtable');
-			console.log(table);
-			if (table.height() !== height - footer_height) {
-				table.height(height - footer_height - 20);
+			if (table) {
+				table.options.height = target_height;
+				if (typeof table.resize === 'function') {
+					table.resize();
+				}
 			}
+		}
+	
+		if (form_body.length) {
+			form_body.css({'flex': '1 1 auto', 'min-height': '0', 'overflow': 'hidden'});
+		}
+		if (dbtable.length) {
+			dbtable.css({'flex': '1 1 auto', 'min-height': '0', 'max-height': '780px', 'overflow': 'hidden'});
 		}
 	}
 	
@@ -320,7 +373,7 @@ function Events1() { // app_builder
 		if (short_cut) {
 			short_cut_html = '<small>&nbsp;[' + short_cut + ']</small>'
 		}
-		btn = $('<button class="btn vert-btn btn-outline-secondary ' + caption + '" type="button">' + icon_html + ' ' + caption_html + short_cut_html + '</button>');
+		btn = $('<button class="btn vert-btn btn-outline theme-secondary ' + caption + '" type="button">' + icon_html + ' ' + caption_html + short_cut_html + '</button>');
 		task.btns_panel.append(btn);
 		if (handler) {
 			btn.click(function(e) {
@@ -429,7 +482,7 @@ function Events1() { // app_builder
 			task.task_name = res[0];
 			task.server_started = res[4];
 			task.cur_task_info = '<h5 class="editor-title"><span>' +
-					task_caption + '</span> <span class="text-muted">' + task_db + '</span> v. ' + task_version + '</h5>';
+					task_caption + '</span> <span class="fg-secondary">' + task_db + '</span> v. ' + task_version + '</h5>';
 			$('#task-info').html(task.cur_task_info);
 		});
 	}
@@ -455,7 +508,8 @@ function Events1() { // app_builder
 			return
 		}
 		item.paginate = false;
-		if (item.view_form.hasClass('modal-form')) {
+		if (item.view_form.hasClass('dialog-form')) {
+			item.table_options.multiselect = false;
 			item.view_form.find("#select-btn").on('click.task', function() {item.set_lookup_field_value();});
 			item.view_options.width = 1170;
 			table_height = 480;
@@ -485,15 +539,14 @@ function Events1() { // app_builder
 			item.view_options.close_on_escape = false;
 			item.view_form.addClass('view-form-no-border')
 			task.cur_item = item;
-			item.view_form.find(".modal-body").css('padding', 0);
+			item.view_form.find(".dialog-body").css('padding', 0);
 			$("#title-left").html('<h5 class="editor-title">' + '<span>' + task.cur_item_title + '</span>' + '</h5>');
 			item.view_form.find("#select-btn").hide()
-			//table_height = task.center_panel.height() - 104;
-	
-			var window_height = $(window).height() - ($('#task-tabs').offset().top + $('#task-tabs').outerHeight(true)) - 30;
-				table_height = window_height - 100;
-				
+			table_height = get_target_height(task);
 			update_task_info(task);
+			if (typeof window.update_inspector_actions === 'function') {
+				window.update_inspector_actions(task, item);
+			}
 		}
 	
 		if (item.item_name === 'sys_items') {
@@ -520,7 +573,7 @@ function Events1() { // app_builder
 				item.init_view_table(item, options);
 			}
 			item.view_table = item.create_table(item.view_form.find(".view-table"), options);
-			if (!item.view_form.hasClass('modal') && item.item_name === 'sys_items') {
+			if (!item.view_form.hasClass('dialog') && item.item_name === 'sys_items') {
 				resize_elements(task);
 			}
 		}
@@ -534,6 +587,7 @@ function Events1() { // app_builder
 		open_item(item);
 		create_print_btns(item);
 		translate_btns(item.view_form.find('.form-footer'));
+	
 		return true;
 	}
 	
@@ -544,6 +598,8 @@ function Events1() { // app_builder
 		if (item.active && item.view_table) {
 			item.view_table.focus();
 		}
+	
+		item.view_form.find('.table-container').removeClass('table-card');
 	}
 	
 	function open_item(item) {
@@ -601,12 +657,12 @@ function Events1() { // app_builder
 	
 	function on_edit_form_shown(item) {
 		if (item.edit_options.help_link) {
-			item.edit_form.find('h4.modal-title').html(item.edit_options.title + help_badge(item.edit_options.help_link));
+			item.edit_form.find('h4.dialog-title').html(item.edit_options.title + help_badge(item.edit_options.help_link));
 		}
 	}
 	
 	function help_badge(link) {
-		return ' <span><a class="help-btn btn btn-primary" href="' + 
+		return ' <span><a class="help-btn btn btn-solid theme-primary" href="' + 
 				link + '" target="_blank"><i class="bi bi-question-circle"></i></a></span>'
 	}
 	
@@ -774,7 +830,7 @@ function Events1() { // app_builder
 	
 	function prepare_files(task) {
 		if (task.server('prepare_files')) {
-			task.alert('Files generated')
+			task.alert('Files generated');
 		}
 	}
 	
@@ -834,6 +890,1469 @@ function Events1() { // app_builder
 			item.edit_form.find("#ok-btn").click();
 		}
 	}
+	
+	/* --- Integrated Admin Navigation & Command Palette --- */
+		//'use strict';
+	
+		/*
+		 * Jam.py V7 Builder — Stage 2 navigation enhancement
+		 * Strict Monaco-only context rule for builder-inspector-options.
+		 */
+	
+		var RECENT_LIMIT = 10;
+		var bootAttempts = 0;
+		var MAX_BOOT_ATTEMPTS = 200;
+		var selectionTimer;
+		var actionTimer;
+		var layoutTimer;
+		var inspectorActionSeq = 0;
+		var breadcrumbCache = {};
+	
+		/* =====================================================================
+		   Command Palette / Global Quick Search (Ctrl+K)
+		   ===================================================================== */
+		var paletteActiveIndex = 0;
+	
+		function paletteText(value) {
+			return $('<div>').text(value == null ? '' : String(value)).text()
+				.replace(/\s+/g, ' ').trim();
+		}
+	
+		function paletteIconClass(iconClass) {
+			var icon = paletteText(iconClass || 'bi bi-lightning-charge');
+			if (!icon) {
+				return 'bi bi-lightning-charge';
+			}
+			return icon.indexOf('bi ') === 0 ? icon : 'bi ' + icon;
+		}
+	
+		function findPaletteObject(task, objectName) {
+			var source;
+			var result;
+	
+			objectName = paletteText(objectName);
+			if (!task || !task.sys_items || !objectName) {
+				return null;
+			}
+	
+			try {
+				source = task.sys_items.copy({handlers: false, details: false});
+				source.set_where({f_item_name: objectName});
+				source.open({fields: [
+					'id', 'parent', 'f_name', 'f_item_name', 'f_table_name',
+					'type_id', 'task_id', 'f_virtual_table'
+				]});
+	
+				if (source.rec_count) {
+					result = {
+						id: Number(source.id.value),
+						parent: Number(source.parent.value || 0),
+						name: paletteText(source.f_name.value),
+						objectName: paletteText(source.f_item_name.value),
+						tableName: paletteText(source.f_table_name && source.f_table_name.value),
+						typeId: Number(source.type_id.value || 0),
+						virtualTable: !!(source.f_virtual_table && source.f_virtual_table.value)
+					};
+					return result;
+				}
+			}
+			catch (e) {}
+	
+			return null;
+		}
+	
+		function selectPaletteObjectInCenter(task, objectId, openEditor, attempts) {
+			var item = task && task.sys_items;
+	
+			attempts = attempts || 0;
+			if (!item || !objectId || attempts > 30) {
+				return false;
+			}
+	
+			try {
+				if (item.rec_count && item.locate('id', objectId)) {
+					if (openEditor && typeof item.edit_record === 'function') {
+						item.edit_record();
+					}
+					else if (item.view_table && typeof item.view_table.focus === 'function') {
+						item.view_table.focus();
+					}
+					return true;
+				}
+			}
+			catch (e) {}
+	
+			window.setTimeout(function () {
+				selectPaletteObjectInCenter(task, objectId, openEditor, attempts + 1);
+			}, 80);
+			return false;
+		}
+	
+		function openPaletteObject(task, objectName, objectId, openEditor) {
+			var object = findPaletteObject(task, objectName);
+			var targetId = objectId ? Number(objectId) : (object && object.id);
+			var parentId = object && object.parent;
+			var targetType = object && Number(object.typeId);
+			var types = task && task.item_types ? task.item_types : {};
+	
+			if (openEditor === undefined) {
+				openEditor = [
+					types.ITEM_TYPE,
+					types.JOURNAL_TYPE,
+					types.TABLE_TYPE,
+					types.REPORT_TYPE,
+					types.DETAIL_TYPE
+				].indexOf(targetType) !== -1;
+			}
+	
+			if (!object && !targetId) {
+				return false;
+			}
+	
+			clearTreeSearch(false);
+	
+			try {
+				if (parentId && task.item_tree && task.item_tree.locate('id', parentId)) {
+					if (task.tree && task.tree.selected_node) {
+						try {
+							task.tree.expand(task.tree.selected_node);
+						}
+						catch (e) {}
+					}
+					selectPaletteObjectInCenter(task, targetId, openEditor);
+					return true;
+				}
+	
+				if (targetId && task.item_tree && task.item_tree.locate('id', targetId)) {
+					if (task.tree && task.tree.selected_node) {
+						try {
+							task.tree.expand(task.tree.selected_node);
+						}
+						catch (e) {}
+					}
+	
+					if (openEditor) {
+						selectPaletteObjectInCenter(task, targetId, true);
+					}
+					return true;
+				}
+			}
+			catch (e) {}
+	
+			if (targetId) {
+				selectPaletteObjectInCenter(task, targetId, openEditor);
+				return true;
+			}
+	
+			return false;
+		}
+	
+		function buildPaletteEntries(task) {
+			var entries = [];
+			var objectEntries = [];
+			var objectKeys = {};
+	
+			var projectOptions = [
+				{ key: 'project_params', title: 'Parameters settings', icon: 'bi bi-gear', category: 'Project Options' },
+				{ key: 'db', title: 'Database settings', icon: 'bi bi-database-gear', category: 'Project Options' },
+				{ key: 'export', title: 'Export project', icon: 'bi bi-file-earmark-zip', category: 'Project Options' },
+				{ key: 'import', title: 'Import metadata', icon: 'bi bi-upload', category: 'Project Options' },
+				{ key: 'find', title: 'Find in project', icon: 'bi bi-search', category: 'Project Options' },
+				{ key: 'print', title: 'Print project code', icon: 'bi bi-printer', category: 'Project Options' }
+			];
+	
+			projectOptions.forEach(function(opt) {
+				objectEntries.push({
+					category: opt.category,
+					title: opt.title,
+					subtitle: 'Project action',
+					icon: opt.icon,
+					navigationKey: 'action',
+					actionKey: opt.key,
+					searchText: opt.title
+				});
+			});
+	
+			var taskOptions = [
+				{ key: 'client_module', title: 'Client module', icon: 'bi bi-filetype-js', category: 'Task Options' },
+				{ key: 'server_module', title: 'Server module', icon: 'bi bi-filetype-py', category: 'Task Options' },
+				{ key: 'templates', title: 'templates.html', icon: 'bi bi-filetype-txt', category: 'Task Options' },
+				{ key: 'index.html', title: 'index.html', icon: 'bi bi-filetype-html', category: 'Task Options' },
+				{ key: 'project.css', title: 'project.css', icon: 'bi bi-filetype-css', category: 'Task Options' },
+				{ key: 'lookup_lists', title: 'Lookup lists', icon: 'bi bi-card-list', category: 'Task Options', isEditRecord: true }
+			];
+	
+			taskOptions.forEach(function(opt) {
+				objectEntries.push({
+					category: opt.category,
+					title: opt.title,
+					subtitle: 'Task action (Monaco Editor)',
+					icon: opt.icon,
+					navigationKey: opt.isEditRecord ? 'edit_record_action' : 'action',
+					actionKey: opt.key,
+					searchText: opt.title
+				});
+			});
+	
+			if (task && task.sys_items) {
+				try {
+					var source = task.sys_items.copy({handlers: false, details: false});
+					source.set_where({});
+					source.set_order_by(['f_name']);
+					source.open({fields: [
+						'id', 'parent', 'f_name', 'f_item_name', 'f_table_name',
+						'type_id', 'task_id', 'f_virtual_table'
+					]});
+	
+					for (var i = 0; i < source.rec_count; i++) {
+						source.rec_no = i;
+						var id = Number(source.id.value);
+						var objectName = paletteText(source.f_item_name.value);
+						var title = paletteText(source.f_name.value);
+						var tableName = paletteText(source.f_table_name && source.f_table_name.value);
+						var typeId = Number(source.type_id.value || 0);
+						var key = objectName.toLowerCase();
+						var subtitle;
+	
+						if (!id || !objectName || objectKeys[key]) {
+							continue;
+						}
+	
+						objectKeys[key] = true;
+						subtitle = 'Edit system item';
+						if (tableName) {
+							subtitle += ' • Table: ' + tableName;
+						}
+	
+						objectEntries.push({
+							category: 'System Items',
+							title: title || objectName,
+							subtitle: subtitle,
+							icon: tableName ? 'bi bi-table' : 'bi bi-box',
+							navigationKey: 'edit_record',
+							objectName: objectName,
+							objectId: id,
+							openEditor: true,
+							searchText: [title, objectName, tableName, typeCaption(task, typeId)].join(' ')
+						});
+					}
+				}
+				catch (e) {}
+			}
+	
+			return entries.concat(objectEntries);
+		}
+	
+		function renderPaletteResults(entries, query) {
+			var $container = $('#builder-command-results');
+			var filtered;
+	
+			if (!$container.length) {
+				return;
+			}
+	
+			query = paletteText(query).toLowerCase();
+			filtered = entries.filter(function (entry) {
+				if (!query) {
+					return true;
+				}
+				return paletteText(entry.title).toLowerCase().indexOf(query) !== -1 ||
+					paletteText(entry.category).toLowerCase().indexOf(query) !== -1 ||
+					paletteText(entry.subtitle).toLowerCase().indexOf(query) !== -1 ||
+					paletteText(entry.searchText).toLowerCase().indexOf(query) !== -1;
+			});
+	
+			$container.empty();
+	
+			if (!filtered.length) {
+				$('<div class="p-3 text-center text-body-secondary small">')
+					.append($('<i class="bi bi-exclamation-circle d-block fs-4 mb-1">'))
+					.append($('<span>').text('No matching items found'))
+					.appendTo($container);
+				paletteActiveIndex = 0;
+				return;
+			}
+	
+			filtered.forEach(function (entry, index) {
+				var $item = $('<button type="button" class="list-group-item list-group-item-action d-flex align-items-center gap-3 text-start">');
+				var $icon = $('<div class="command-icon flex-shrink-0">');
+				var $body = $('<div class="min-w-0 flex-grow-1">');
+				var $title = $('<div class="fw-semibold text-truncate fs-xs">').text(entry.title);
+				var $subtitle = $('<div class="small text-body-secondary text-truncate">').text(entry.subtitle);
+				var $category = $('<span class="badge text-bg-light border fs-xs text-uppercase flex-shrink-0">').text(entry.category);
+	
+				$icon.append($('<i>').attr('class', paletteIconClass(entry.icon)));
+				$body.append($title, $subtitle);
+				$item.append($icon, $body, $category);
+	
+				if (index === 0) {
+					$item.addClass('active');
+				}
+	
+				$item.on('click.builderPalette', function () {
+					var modalEl = document.getElementById('builder-command-palette-modal');
+					if (modalEl && modalEl.close) {
+						modalEl.close();
+					}
+	
+					window.setTimeout(function () {
+						var task = getTask();
+						if (entry.navigationKey === 'edit_record' || entry.navigationKey === 'edit_record_action') {
+							if (entry.actionKey === 'lookup_lists') {
+								invokeButtonInfo(task, 'lookup_lists');
+							} else {
+								openPaletteObject(task, entry.objectName, entry.objectId, true);
+							}
+						} else if (entry.navigationKey === 'action') {
+							if ((entry.actionKey === 'client_module' || entry.actionKey === 'server_module') && task && task.sys_items) {
+								try {
+									task.sys_items.copy({handlers: false, details: false});
+									task.sys_items.open({where: {id: 1}});
+									if (task.sys_items.rec_count) {
+										var info = getButtonInfo(task, entry.actionKey);
+										if (info && info.handler) {
+											info.handler.call(task.sys_items, task.sys_items, task.language && task.language[entry.actionKey] || entry.actionKey);
+											return;
+										}
+									}
+								} catch (e) {}
+							}
+	
+							invokeButtonInfo(task, entry.actionKey);
+						}
+					}, 120);
+				});
+	
+				$container.append($item);
+			});
+	
+			paletteActiveIndex = 0;
+		}
+	
+		function setupCommandPalette(task) {
+			var modalEl = document.getElementById('builder-command-palette-modal');
+			var $modal = $(modalEl);
+			var $input = $('#builder-command-input');
+	
+			if (!modalEl || !$input.length) {
+				return;
+			}
+	
+			function openPalette() {
+				var entries = buildPaletteEntries(task);
+				renderPaletteResults(entries, '');
+				if (modalEl.showModal) {
+					modalEl.showModal();
+				} else {
+					modalEl.setAttribute('open', 'true');
+				}
+				$input.val('').trigger('focus');
+	
+				$input.off('input.builderPalette').on('input.builderPalette', function () {
+					renderPaletteResults(entries, $(this).val());
+				});
+			}
+	
+			$(window).add(document)
+				.off('keydown.builderCommandPalette, keydown.commandpalette')
+				.on('keydown.builderCommandPalette', function (e) {
+					var isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+					var isTrigger = (isMac ? e.metaKey : e.ctrlKey) &&
+						(e.key === 'k' || e.key === 'K' || e.keyCode === 75);
+	
+					if (!isTrigger) {
+						return;
+					}
+	
+					e.preventDefault();
+					e.stopPropagation();
+					openPalette();
+				});
+	
+			$('#command_palete_btn').off('click.builderPaletteBtn').on('click.builderPaletteBtn', function(e) {
+				e.preventDefault();
+				e.stopPropagation();
+				openPalette();
+			});
+	
+			$modal.find('.btn-close, [data-bs-dismiss="dialog"], [data-bs-dismiss="modal"]')
+				.off('click.builderPaletteClose')
+				.on('click.builderPaletteClose', function (e) {
+					e.preventDefault();
+					e.stopPropagation();
+					/*if (modalEl.close) {
+						modalEl.close();
+					} else {
+						modalEl.removeAttribute('open');
+					}*/
+					console.log('pass');
+				});
+	
+			$input.off('keydown.builderPaletteNav')
+				.on('keydown.builderPaletteNav', function (e) {
+					var $items = $('#builder-command-results .list-group-item-action');
+	
+					/*if (!$items.length) {
+						if (e.key === 'Escape') {
+							e.preventDefault();
+							if (modalEl.close) {
+								modalEl.close();
+							} else {
+								modalEl.removeAttribute('open');
+							}
+						}
+						return;
+					}*/
+	
+					if (e.key === 'ArrowDown') {
+						e.preventDefault();
+						$items.eq(paletteActiveIndex).removeClass('active');
+						paletteActiveIndex = (paletteActiveIndex + 1) % $items.length;
+						$items.eq(paletteActiveIndex).addClass('active')[0].scrollIntoView({block: 'nearest'});
+					}
+					else if (e.key === 'ArrowUp') {
+						e.preventDefault();
+						$items.eq(paletteActiveIndex).removeClass('active');
+						paletteActiveIndex = (paletteActiveIndex - 1 + $items.length) % $items.length;
+						$items.eq(paletteActiveIndex).addClass('active')[0].scrollIntoView({block: 'nearest'});
+					}
+					else if (e.key === 'Enter') {
+						e.preventDefault();
+						$items.eq(paletteActiveIndex).trigger('click');
+					}
+					/*else if (e.key === 'Escape') {
+						e.preventDefault();
+						if (modalEl.close) {
+							modalEl.close();
+						} else {
+							modalEl.removeAttribute('open');
+						}
+					}*/
+				});
+		}
+	
+		function getTask() {
+			return window.task;
+		}
+	
+		function builderReady(task) {
+			return !!(
+				task &&
+				task.item_tree &&
+				task.tree &&
+				task.buttons_info &&
+				$('#tree-panel').length
+			);
+		}
+	
+		function waitForBuilder() {
+			var task = getTask();
+	
+			if (builderReady(task)) {
+				init(task);
+				return;
+			}
+	
+			bootAttempts += 1;
+			if (bootAttempts < MAX_BOOT_ATTEMPTS) {
+				window.setTimeout(waitForBuilder, 100);
+			}
+		}
+	
+		function storageKey() {
+			return 'jam.py.builder.recent.v2:' + window.location.origin + window.location.pathname;
+		}
+	
+		function loadRecent() {
+			try {
+				var value = window.sessionStorage.getItem(storageKey());
+				if (!value) {
+					return [];
+				}
+				var parsed = JSON.parse(value);
+				return Array.isArray(parsed) ? parsed : [];
+			}
+			catch (e) {
+				return [];
+			}
+		}
+	
+		function saveRecent(items) {
+			try {
+				window.sessionStorage.setItem(storageKey(), JSON.stringify(items));
+			}
+			catch (e) {}
+		}
+	
+		function typeCaption(task, typeId) {
+			var types = task.item_types || {};
+	
+			if (typeId === types.ROOT_TYPE) return 'Project';
+			if (typeId === types.USERS_TYPE) return 'Users';
+			if (typeId === types.ROLES_TYPE) return 'Roles';
+			if (typeId === types.TASKS_TYPE) return 'Tasks';
+			if (typeId === types.TASK_TYPE) return 'Task';
+			if (typeId === types.ITEMS_TYPE) return 'Group';
+			if (typeId === types.JOURNALS_TYPE) return 'Journal group';
+			if (typeId === types.TABLES_TYPE) return 'Table group';
+			if (typeId === types.REPORTS_TYPE) return 'Report group';
+			if (typeId === types.ITEM_TYPE) return 'Item';
+			if (typeId === types.JOURNAL_TYPE) return 'Journal';
+			if (typeId === types.TABLE_TYPE) return 'Table';
+			if (typeId === types.REPORT_TYPE) return 'Report';
+			if (typeId === types.DETAIL_TYPE) return 'Detail';
+			return 'Object';
+		}
+	
+		function currentTitle(task) {
+			var title = task.cur_item_title || $('#title-left').text() || '';
+			return $('<div>').html(title).text().replace(/\s+/g, ' ').trim();
+		}
+	
+		function currentId(task) {
+			if (!task.item_tree || !task.item_tree.rec_count) {
+				return 0;
+			}
+			var value = Number(task.item_tree.id && task.item_tree.id.value);
+			return Number.isFinite(value) ? value : 0;
+		}
+	
+		function currentType(task) {
+			if (!task.item_tree || !task.item_tree.rec_count) {
+				return null;
+			}
+			return Number(task.item_tree.type_id && task.item_tree.type_id.value);
+		}
+	
+		function rememberCurrent(task) {
+			var id = currentId(task);
+			var title = currentTitle(task);
+	
+			if (!id || !title) {
+				return;
+			}
+	
+			var items = loadRecent().filter(function (item) {
+				return Number(item.id) !== id;
+			});
+	
+			items.unshift({
+				id: id,
+				title: title,
+				type: currentType(task),
+				at: Date.now()
+			});
+	
+			saveRecent(items.slice(0, RECENT_LIMIT));
+			renderRecent(task);
+		}
+	
+		function renderRecent(task) {
+			var $menu = $('#builder-recent-menu');
+			var items;
+	
+			if (!$menu.length) {
+				return;
+			}
+	
+			items = loadRecent();
+			$menu.empty();
+	
+			if (!items.length) {
+				$menu.append(
+					'<li><span class="dropdown-item-text text-body-secondary small">No recent objects</span></li>'
+				);
+				return;
+			}
+	
+			items.forEach(function (item) {
+				var type = typeCaption(task, Number(item.type));
+				var $li = $('<li>');
+				var $button = $('<button type="button" class="menu-item builder-recent-item">');
+	
+				$button.attr('data-builder-recent-id', String(item.id));
+				$button.append(
+					$('<div class="builder-recent-item-title fw-medium text-truncate">').text(item.title)
+				);
+				$button.append(
+					$('<div class="builder-recent-item-meta text-body-secondary">').text(type)
+				);
+				$li.append($button);
+				$menu.append($li);
+			});
+	
+			$menu.append('<li><hr class="menu-divider"></li>');
+			$menu.append(
+				'<li><button type="button" class="menu-item small text-body-secondary" id="builder-clear-recent">' +
+				'<i class="bi bi-trash3 me-2"></i>Clear recent</button></li>'
+			);
+		}
+	
+		function clearTreeSearch(focusInput) {
+			var $input = $('#builder-tree-search');
+			if ($input.length) {
+				$input.val('').trigger('input');
+				if (focusInput !== false) {
+					$input.focus();
+				}
+			}
+		}
+	
+		function applyTreeSearch() {
+			var $input = $('#builder-tree-search');
+			var $tree = $('#tree-panel .dbtree');
+			var query;
+			var matched = 0;
+			var $items;
+	
+			if (!$input.length || !$tree.length) {
+				return;
+			}
+	
+			query = $input.val().toString().toLowerCase().trim();
+			$items = $tree.find('li');
+	
+			$tree.toggleClass('builder-tree-filtering', !!query);
+			$items.removeClass('builder-tree-filter-hidden builder-tree-match');
+	
+			if (!query) {
+				$('#builder-tree-search-clear').addClass('d-none');
+				$('#builder-search-count').addClass('d-none').text('');
+				$('#builder-search-hint').text('Ctrl+Shift+E to focus');
+				return;
+			}
+	
+			$('#builder-tree-search-clear').removeClass('d-none');
+	
+			$tree.find('span.tree-text').each(function () {
+				var $span = $(this);
+				var value = ($span.data('name') || $span.text() || '').toString().toLowerCase().trim();
+	
+				if (value.indexOf(query) !== -1) {
+					var $li = $span.closest('li');
+					matched += 1;
+					$li.removeClass('builder-tree-filter-hidden').addClass('builder-tree-match');
+					$li.parents('li').removeClass('builder-tree-filter-hidden');
+				}
+			});
+	
+			$items.filter(function () {
+				return !$(this).hasClass('builder-tree-match') &&
+					!$(this).find('.builder-tree-match').length;
+			}).addClass('builder-tree-filter-hidden');
+	
+			$('#builder-search-count')
+				.removeClass('d-none')
+				.text(matched + (matched === 1 ? ' match' : ' matches'));
+	
+			$('#builder-search-hint').text(matched ? 'Click a result to navigate' : 'No matching objects');
+		}
+	
+		function getItemById(task, id) {
+			var source;
+			var cached;
+	
+			id = Number(id);
+			if (!id || !task || !task.item_tree) {
+				return null;
+			}
+	
+			if (breadcrumbCache[id]) {
+				return breadcrumbCache[id];
+			}
+	
+			if (currentId(task) === id && task.item_tree.rec_count) {
+				cached = {
+					id: Number(task.item_tree.id.value),
+					parent: Number(task.item_tree.parent.value || 0),
+					label: task.item_tree.f_name.value || '',
+					type_id: Number(task.item_tree.type_id.value)
+				};
+				breadcrumbCache[id] = cached;
+				return cached;
+			}
+	
+			try {
+				source = task.item_tree.copy({handlers: false, details: false});
+				source.set_where({id: id});
+				source.open({fields: ['id', 'parent', 'f_name', 'type_id']});
+				if (source.rec_count) {
+					cached = {
+						id: Number(source.id.value),
+						parent: Number(source.parent.value || 0),
+						label: source.f_name.value || '',
+						type_id: Number(source.type_id.value)
+					};
+					breadcrumbCache[id] = cached;
+					return cached;
+				}
+			}
+			catch (e) {}
+	
+			return null;
+		}
+	
+		function buildBreadcrumbs(task) {
+			var $container = $('#builder-breadcrumbs');
+			var path = [];
+			var id = currentId(task);
+			var guard = 0;
+			var current;
+	
+			if (!$container.length) {
+				return;
+			}
+	
+			while (id && guard < 40) {
+				current = getItemById(task, id);
+				if (!current) {
+					break;
+				}
+	
+				if (current.label) {
+					path.unshift(current);
+				}
+	
+				if (!current.parent || current.parent === current.id) {
+					break;
+				}
+	
+				id = current.parent;
+				guard += 1;
+			}
+	
+			$container.empty();
+	
+			if (!path.length) {
+				$container.append('<span class="text-body-tertiary">Project</span>');
+				return;
+			}
+	
+			path.forEach(function (part, index) {
+				if (index > 0) {
+					$container.append('<span class="builder-breadcrumb-separator">/</span>');
+				}
+	
+				if (index === path.length - 1) {
+					$container.append(
+						$('<span class="builder-breadcrumb-link fw-semibold text-body">').text(part.label)
+					);
+					return;
+				}
+	
+				var $button = $('<button type="button" class="builder-breadcrumb-link">')
+					.attr('aria-label', 'Navigate to ' + part.label)
+					.text(part.label);
+	
+				(function (targetId) {
+					$button.on('click.builderNavigation', function (e) {
+						e.preventDefault();
+						e.stopPropagation();
+						clearTreeSearch();
+	
+						try {
+							task.item_tree.locate('id', targetId);
+							if (task.tree && task.tree.selected_node) {
+								task.tree.expand(task.tree.selected_node);
+							}
+							scheduleSelectionUpdate(task);
+						}
+						catch (err) {}
+					});
+				}(part.id));
+	
+				$container.append($button);
+			});
+		}
+	
+		function updateContext(task) {
+			var title = currentTitle(task);
+			var type = currentType(task);
+			var caption = typeCaption(task, type);
+	
+			$('#builder-context-badge')
+				.toggleClass('d-none', !type)
+				.text(type ? caption : '');
+	
+			$('#builder-inspector-context').text(title || 'Select an object');
+			buildBreadcrumbs(task);
+		}
+	
+		function tooltipText($button) {
+			var $clone = $button.clone();
+			var shortcut = $button.find('small.muted').text().replace(/[\[\]]/g, '').trim();
+			$clone.find('i, small').remove();
+			var label = $clone.text().replace(/\s+/g, ' ').trim();
+	
+			if (shortcut && label) {
+				return label + ' — ' + shortcut;
+			}
+			return label || shortcut;
+		}
+	
+		function inspectorFieldValue(field) {
+			if (field === undefined || field === null) {
+				return '';
+			}
+	
+			if (typeof field === 'object' && Object.prototype.hasOwnProperty.call(field, 'value')) {
+				return field.value;
+			}
+	
+			return field;
+		}
+	
+		function getButtonInfo(task, key) {
+			return task && task.buttons_info ? task.buttons_info[key] : null;
+		}
+	
+		function inspectorActionLabel(task, key) {
+			var info = getButtonInfo(task, key);
+			var label = task && task.language ? task.language[key] : '';
+	
+			if (!label) {
+				label = key.replace(/_/g, ' ');
+			}
+	
+			return {
+				label: paletteText(label),
+				icon: paletteIconClass(info && info.icon || 'bi bi-arrow-right'),
+				shortcut: paletteText(info && info.short_cut || '')
+			};
+		}
+	
+		function invokeButtonInfo(task, key) {
+			var info = getButtonInfo(task, key);
+			var target;
+	
+			if (!info || !info.handler) {
+				return false;
+			}
+	
+			target = info.item || task;
+			try {
+				info.handler.call(target, target, task.language && task.language[key] || key);
+				return true;
+			}
+			catch (e) {
+				return false;
+			}
+		}
+	
+		function loadCodeEditorObject(task, itemId) {
+			var source;
+			var fields = [
+				'id', 'parent', 'task_id', 'type_id', 'table_id',
+				'f_name', 'f_item_name', 'f_table_name', 'f_master_field'
+			];
+	
+			itemId = Number(inspectorFieldValue(itemId) || 0);
+	
+			if (!task || !task.sys_items || !Number.isFinite(itemId) || itemId <= 0) {
+				return null;
+			}
+	
+			try {
+				if (itemId > 1) {
+					source = task.sys_items.copy({handlers: false, details: false});
+					source.set_where({id: itemId});
+					source.open({fields: fields});
+	
+					if (source.rec_count) {
+						return source;
+					} else {
+						console.log('Item not found!');
+					}
+				}
+			}
+			catch (e) {
+				console.error('Monaco inspector: cannot load system item by ID', itemId, e);
+			}
+	
+			return null;
+		}
+	
+		function getFocusedEditorTag(task) {
+			var domTag = $('#task-tabs li button.nav-link.active').first().attr('id');
+			var tag = domTag || (task && task.currentTag);
+	
+			if (!tag || tag === 'admin') {
+				return null;
+			}
+	
+			if (task && task.currentTag !== tag) {
+				task.currentTag = tag;
+			}
+	
+			return tag;
+		}
+	
+		function getSystemItemField(task, itemId, fieldName) {
+			var value;
+			var source;
+	
+			itemId = Number(itemId);
+			if (!task || !task.sys_items || !itemId) {
+				return null;
+			}
+	
+			try {
+				if (typeof task.sys_items.field_by_id === 'function') {
+					value = task.sys_items.field_by_id(itemId, fieldName);
+					if (value !== undefined && value !== null) {
+						return inspectorFieldValue(value);
+					}
+				}
+			}
+			catch (e) {}
+	
+			source = loadCodeEditorObject(task, itemId);
+			if (!source || !source.rec_count || !source[fieldName]) {
+				return null;
+			}
+	
+			return inspectorFieldValue(source[fieldName]);
+		}
+	
+		function getActiveMonacoInspectorContext(task) {
+			var tag, info, itemId, object, typeId, moduleType, title, parentId;
+	
+			if (!task || !task.sys_items) {
+				return null;
+			}
+	
+			tag = getFocusedEditorTag(task);
+	
+			if (!tag) {
+				var $activeTab = $('#task-tabs li button.nav-link.active').first();
+				if ($activeTab.length) {
+					var domId = $activeTab.attr('id');
+					if (domId && domId !== 'admin') {
+						tag = domId;
+					}
+				}
+			}
+	
+			if (!tag) {
+				return null;
+			}
+	
+			info = task.tabs && task.tabs[tag] ? task.tabs[tag] : null;
+			itemId = info ? Number(inspectorFieldValue(info.item_id) || 0) : 0;
+	
+			if (!itemId || !Number.isFinite(itemId) || itemId <= 0) {
+				var match = tag.match(/^(.*?)-(client|server|report)$/);
+				var itemName = match ? match[1] : tag;
+	
+				var resolvedObj = findPaletteObject(task, itemName);
+				if (resolvedObj && resolvedObj.id) {
+					itemId = Number(resolvedObj.id);
+				}
+			}
+	
+			if (!Number.isFinite(itemId) || itemId <= 0) {
+				return null;
+			}
+	
+			object = loadCodeEditorObject(task, itemId);
+	
+			if (!object || !object.rec_count) {
+				return null;
+			}
+	
+			typeId = Number(inspectorFieldValue(object.type_id) || 0);
+			parentId = Number(inspectorFieldValue(object.parent) || 0);
+			title = paletteText(
+				inspectorFieldValue(object.f_name) ||
+				inspectorFieldValue(object.f_item_name) ||
+				(info && info.name) ||
+				tag
+			);
+	
+			if (tag.indexOf('client') !== -1 || (info && info.ext === 'js')) {
+				moduleType = 'client_module';
+			}
+			else if (tag.indexOf('server') !== -1 || (info && info.ext === 'py')) {
+				moduleType = 'server_module';
+			}
+	
+			return {
+				id: itemId,
+				parentId: parentId,
+				typeId: typeId,
+				object: object,
+				info: info || { name: title },
+				tag: tag,
+				activeModuleType: moduleType,
+				title: title
+			};
+		}
+	
+		function getObjectActionKeys(task, object, activeModuleType) {
+			var types = task && task.item_types ? task.item_types : {};
+			var typeId = task.cur_item._dataset[0][4];
+			var masterField = inspectorFieldValue(object && object.f_master_field);
+			var keys = [];
+	
+			if (!object) {
+				return [];
+			}
+	
+			if (typeId == 4) {
+				keys = [
+					'client_module',
+					'server_module',
+					'templates',
+					'index.html',
+					'project.css',
+					'lookup_lists'
+				];
+			}
+			else if (typeId == 5) {
+				keys = [
+					'client_module',
+					'server_module'
+				];
+			}
+			else if (typeId == 10) {
+				keys = [
+					'client_module',
+					'server_module',
+					'viewing',
+					'editing',
+					'filters',
+					'details',
+					'order',
+					'indices',
+					'reports',
+					'privileges'
+				];
+			}
+			else if (typeId == 10) {
+				if (masterField) {
+					keys = [
+						'viewing',
+						'editing',
+						'order',
+						'privileges'
+					];
+				}
+				else {
+					keys = [
+						'client_module',
+						'server_module',
+						'viewing',
+						'editing',
+						'order',
+						'privileges'
+					];
+				}
+			}
+			else if (typeId == 13) {
+				keys = [
+					'client_module',
+					'server_module',
+					'report_params',
+					'report_templates',
+					'privileges'
+				];
+			}
+			else {
+				keys = [
+					'client_module',
+					'server_module',
+					'viewing',
+					'editing',
+					'order',
+					'privileges'
+				];
+			}
+	
+			return keys;
+		}
+	
+		function invokeInspectorObjectAction(task, key, objectId) {
+			var info = getButtonInfo(task, key);
+			var target;
+	
+			if (!info || !info.handler || !task) {
+				return false;
+			}
+	
+			objectId = Number(inspectorFieldValue(objectId) || 0);
+	
+			try {
+				if (info.item === task.sys_items && Number.isFinite(objectId) && objectId > 0) {
+					if (typeof task.sys_items.locate === 'function' && task.sys_items.locate('id', objectId)) {
+					} else if (typeof task.sys_items.open === 'function') {
+						task.sys_items.open({where: {id: objectId}});
+					}
+					target = task.sys_items;
+				}
+				else {
+					target = info.item || task;
+				}
+	
+				info.handler.call(
+					target,
+					target,
+					task.language && task.language[key] || key
+				);
+	
+				hideBootstrapMenu('builder-inspector-options');
+				renderInspectorOptions(task);
+				return true;
+			}
+			catch (e) {
+				console.error('Error executing Monaco system-item action:', e);
+				return false;
+			}
+		}
+	
+		function hideBootstrapMenu(toggleId) {
+			var el = document.getElementById(toggleId);
+			var menu;
+	
+			if (!el || !window.bootstrap || !bootstrap.Menu) {
+				return;
+			}
+	
+			try {
+				menu = bootstrap.Menu.getInstance(el) || bootstrap.Menu.getOrCreateInstance(el);
+				menu.hide();
+			}
+			catch (e) {}
+		}
+	
+		function renderInspectorOptions(task) {
+			var $menu = $('#builder-inspector-options-menu');
+			var $button = $('#builder-inspector-options');
+			var context;
+			var keys;
+			var objectName;
+	
+			if (!$menu.length || !$button.length) {
+				return;
+			}
+	
+			$menu.empty();
+			context = getActiveMonacoInspectorContext(task);
+	
+			$button
+				.removeClass('d-none')
+				.css('display', '')
+				.attr('aria-hidden', 'false');
+	
+			if (!context) {
+				$button
+					.attr('data-builder-object-id', '')
+					.attr('data-builder-object-type', '')
+					.attr('title', 'Monaco editor object actions');
+				$('#builder-inspector-context').text('Editor Actions');
+				$menu.append('<li><span class="menu-item-text small text-body-secondary">Open a system-item module in Monaco</span></li>');
+				return;
+			}
+	
+			keys = getObjectActionKeys(task, context.object, context.activeModuleType);
+			objectName = context.title;
+	
+			$('#builder-inspector-context').text(objectName || 'Editor Actions');
+			$button
+				.attr('data-builder-object-id', String(context.id))
+				.attr('data-builder-object-type', String(context.typeId))
+				.attr('data-builder-system-item-id', String(context.id))
+				.attr('data-builder-system-item-name', objectName || '')
+				.attr('title', 'Actions for — ' + objectName);
+	
+			if (!keys.length) {
+				$menu.append('<li><span class="menu-item-text small text-body-secondary">No actions available for this system item</span></li>');
+				return;
+			}
+	
+			keys.forEach(function (key) {
+				var meta = inspectorActionLabel(task, key);
+				var $li = $('<li>');
+				var $buttonItem = $('<button type="button" class="menu-item d-flex align-items-center gap-2">')
+					.attr('data-builder-action-key', key)
+					.attr('data-builder-object-id', String(context.id))
+					.attr('aria-label', meta.label);
+	
+				$buttonItem.append($('<i>').attr('class', meta.icon));
+				$buttonItem.append($('<span class="text-truncate flex-grow-1">').text(meta.label));
+				if (meta.shortcut) {
+					$buttonItem.append($('<span class="builder-action-shortcut">').text(meta.shortcut));
+				}
+	
+				$li.append($buttonItem);
+				$menu.append($li);
+			});
+		}
+	
+		function update_inspector_actions(task, item) {
+			renderInspectorOptions(task);
+		}
+	
+		window.update_inspector_actions = update_inspector_actions;
+	
+		function setupInspector(task) {
+			renderInspectorOptions(task);
+	
+			$(document).off('click.builderInspector', '#builder-inspector-options-menu [data-builder-action-key]')
+				.on('click.builderInspector', '#builder-inspector-options-menu [data-builder-action-key]', function (e) {
+					e.preventDefault();
+					e.stopPropagation();
+	
+					invokeInspectorObjectAction(
+						task,
+						$(this).attr('data-builder-action-key'),
+						Number($(this).attr('data-builder-object-id') || 0)
+					);
+				});
+	
+			$(document).off('show.bs.menu.builderInspector', '#builder-inspector-options')
+				.on('show.bs.menu.builderInspector', '#builder-inspector-options', function () {
+					renderInspectorOptions(task);
+				});
+	
+			$(document)
+				.off('click.builderInspectorTab', '#task-tabs button.nav-link')
+				.on('click.builderInspectorTab', '#task-tabs button.nav-link', function () {
+					window.setTimeout(function () {
+						renderInspectorOptions(task);
+					}, 0);
+				});
+	
+			$(document)
+				.off('shown.bs.tab.builderInspectorTab', '#task-tabs button.nav-link')
+				.on('shown.bs.tab.builderInspectorTab', '#task-tabs button.nav-link', function () {
+					renderInspectorOptions(task);
+				});
+	
+			$(document)
+				.off('focusin.builderInspectorEditor', '#code-editor')
+				.on('focusin.builderInspectorEditor', '#code-editor', function () {
+					renderInspectorOptions(task);
+				});
+		}
+	
+		function enhanceDynamicActions() {
+			var task = getTask();
+			renderInspectorOptions(task);
+			var $buttons = $('#btns-panel button.btn');
+	
+			$buttons.each(function () {
+				var $button = $(this);
+				var label = tooltipText($button);
+	
+				if (!$button.attr('aria-label') && label) {
+					$button.attr('aria-label', label);
+				}
+	
+				if (!$button.attr('title') && label && ($button.find('small.muted').length || $button.text().trim().length === 0)) {
+					$button.attr('title', label);
+				}
+			});
+		}
+	
+		function scheduleActionEnhancement() {
+			window.clearTimeout(actionTimer);
+			actionTimer = window.setTimeout(function () {
+				enhanceDynamicActions();
+			}, 20);
+		}
+	
+		function scheduleSelectionUpdate(task) {
+			window.clearTimeout(selectionTimer);
+			selectionTimer = window.setTimeout(function () {
+				updateContext(task);
+				rememberCurrent(task);
+				scheduleActionEnhancement();
+			}, 30);
+		}
+	
+		function scheduleLayoutRefresh(task) {
+			window.clearTimeout(layoutTimer);
+			layoutTimer = window.setTimeout(function () {
+				try {
+					if (task && typeof task.resize_elements === 'function') {
+						task.resize_elements(task);
+					}
+				}
+				catch (e) {}
+			}, 60);
+		}
+	
+		function setupLayoutObserver(task) {
+			var viewPanel = document.getElementById('view-panel');
+			var tabContent = document.getElementById('tab-content');
+			var buttonPanel = document.getElementById('btns-panel');
+	
+			scheduleLayoutRefresh(task);
+	
+			if (window.MutationObserver && viewPanel) {
+				var viewObserver = new MutationObserver(function () {
+					scheduleLayoutRefresh(task);
+				});
+				viewObserver.observe(viewPanel, {childList: true, subtree: false});
+			}
+	
+			if (window.ResizeObserver && tabContent) {
+				var resizeObserver = new ResizeObserver(function () {
+					scheduleLayoutRefresh(task);
+				});
+				resizeObserver.observe(tabContent);
+				task._builder_stage2_resize_observer = resizeObserver;
+			}
+	
+			if (window.MutationObserver && buttonPanel) {
+				var commandObserver = new MutationObserver(function () {
+					scheduleLayoutRefresh(task);
+				});
+				commandObserver.observe(buttonPanel, {childList: true, subtree: false});
+			}
+		}
+	
+		function openDeveloperShortcut(task, key) {
+			if (!task || !task.buttons_info) {
+				return;
+			}
+			invokeButtonInfo(task, key);
+		}
+	
+		function setupDeveloperShortcuts(task) {
+			$('#builder-shortcut-templates')
+				.off('click.builderShortcuts')
+				.on('click.builderShortcuts', function (e) {
+					e.preventDefault();
+					openDeveloperShortcut(task, 'templates');
+				});
+	
+			$('#builder-shortcut-lookups')
+				.off('click.builderShortcuts')
+				.on('click.builderShortcuts', function (e) {
+					e.preventDefault();
+					openDeveloperShortcut(task, 'lookup_lists');
+				});
+	
+			$('#builder-shortcut-css')
+				.off('click.builderShortcuts')
+				.on('click.builderShortcuts', function (e) {
+					e.preventDefault();
+					openDeveloperShortcut(task, 'project.css');
+				});
+		}
+	
+		function setupSearch(task) {
+			var $input = $('#builder-tree-search');
+			var $clear = $('#builder-tree-search-clear');
+	
+			if (!$input.length) {
+				return;
+			}
+	
+			$input.off('.builderNavigation').on('input.builderNavigation', applyTreeSearch);
+			$input.on('keydown.builderNavigation', function (e) {
+				if (e.key === 'Escape') {
+					e.preventDefault();
+					clearTreeSearch();
+				}
+			});
+	
+			$clear.off('.builderNavigation').on('click.builderNavigation', function (e) {
+				e.preventDefault();
+				clearTreeSearch();
+			});
+		}
+	
+		function setupRecent(task) {
+			renderRecent(task);
+	
+			$(document).off('click.builderRecent', '#builder-recent-menu .builder-recent-item')
+				.on('click.builderRecent', '#builder-recent-menu .builder-recent-item', function (e) {
+					e.preventDefault();
+					var id = Number($(this).attr('data-builder-recent-id'));
+	
+					if (!id || !task.item_tree) {
+						return;
+					}
+	
+					clearTreeSearch();
+	
+					try {
+						task.item_tree.locate('id', id);
+						if (task.tree && task.tree.selected_node) {
+							task.tree.expand(task.tree.selected_node);
+						}
+					}
+					catch (err) {}
+				});
+	
+			$(document).off('click.builderRecentClear', '#builder-clear-recent')
+				.on('click.builderClearRecent', '#builder-clear-recent', function (e) {
+					e.preventDefault();
+					saveRecent([]);
+					renderRecent(task);
+				});
+		}
+	
+		function setupObservers(task) {
+			var title = document.getElementById('title-left');
+			var buttons = document.getElementById('btns-panel');
+	
+			if (window.MutationObserver && title) {
+				var titleObserver = new MutationObserver(function () {
+					scheduleSelectionUpdate(task);
+				});
+				titleObserver.observe(title, {
+					childList: true,
+					subtree: true,
+					characterData: true
+				});
+			}
+	
+			if (window.MutationObserver && buttons) {
+				var buttonObserver = new MutationObserver(function () {
+					scheduleActionEnhancement();
+				});
+				buttonObserver.observe(buttons, {
+					childList: true,
+					subtree: true
+				});
+			}
+	
+			$(window).off('focus.builderNavigation').on('focus.builderNavigation', function () {
+				scheduleSelectionUpdate(task);
+				renderInspectorOptions(task);
+			});
+	
+			$(document).off('visibilitychange.builderNavigation').on('visibilitychange.builderNavigation', function () {
+				if (document.visibilityState === 'visible') {
+					scheduleSelectionUpdate(task);
+					renderInspectorOptions(task);
+				}
+			});
+		}
+	
+		function init(task) {
+			if (task._builder_stage2_navigation) {
+				return;
+			}
+	
+			task._builder_stage2_navigation = true;
+	
+			setupSearch(task);
+			setupRecent(task);
+			setupInspector(task);
+			setupDeveloperShortcuts(task);
+			setupCommandPalette(task);
+			setupLayoutObserver(task);
+			setupObservers(task);
+			updateContext(task);
+			rememberCurrent(task);
+			enhanceDynamicActions();
+		}
+	
+		waitForBuilder();
 	this.tree_changed = tree_changed;
 	this.refresh_tree = refresh_tree;
 	this.open_sys_params = open_sys_params;
@@ -842,6 +2361,7 @@ function Events1() { // app_builder
 	this.resize = resize;
 	this.resize_elements = resize_elements;
 	this.resize_panels = resize_panels;
+	this.get_target_height = get_target_height;
 	this.resize_item = resize_item;
 	this.resize_editor = resize_editor;
 	this.add_button = add_button;
@@ -878,6 +2398,57 @@ function Events1() { // app_builder
 	this.update_db_manual_mode = update_db_manual_mode;
 	this.on_view_form_keydown = on_view_form_keydown;
 	this.on_edit_form_keydown = on_edit_form_keydown;
+	this.paletteText = paletteText;
+	this.paletteIconClass = paletteIconClass;
+	this.findPaletteObject = findPaletteObject;
+	this.selectPaletteObjectInCenter = selectPaletteObjectInCenter;
+	this.openPaletteObject = openPaletteObject;
+	this.buildPaletteEntries = buildPaletteEntries;
+	this.renderPaletteResults = renderPaletteResults;
+	this.setupCommandPalette = setupCommandPalette;
+	this.getTask = getTask;
+	this.builderReady = builderReady;
+	this.waitForBuilder = waitForBuilder;
+	this.storageKey = storageKey;
+	this.loadRecent = loadRecent;
+	this.saveRecent = saveRecent;
+	this.typeCaption = typeCaption;
+	this.currentTitle = currentTitle;
+	this.currentId = currentId;
+	this.currentType = currentType;
+	this.rememberCurrent = rememberCurrent;
+	this.renderRecent = renderRecent;
+	this.clearTreeSearch = clearTreeSearch;
+	this.applyTreeSearch = applyTreeSearch;
+	this.getItemById = getItemById;
+	this.buildBreadcrumbs = buildBreadcrumbs;
+	this.updateContext = updateContext;
+	this.tooltipText = tooltipText;
+	this.inspectorFieldValue = inspectorFieldValue;
+	this.getButtonInfo = getButtonInfo;
+	this.inspectorActionLabel = inspectorActionLabel;
+	this.invokeButtonInfo = invokeButtonInfo;
+	this.loadCodeEditorObject = loadCodeEditorObject;
+	this.getFocusedEditorTag = getFocusedEditorTag;
+	this.getSystemItemField = getSystemItemField;
+	this.getActiveMonacoInspectorContext = getActiveMonacoInspectorContext;
+	this.getObjectActionKeys = getObjectActionKeys;
+	this.invokeInspectorObjectAction = invokeInspectorObjectAction;
+	this.hideBootstrapMenu = hideBootstrapMenu;
+	this.renderInspectorOptions = renderInspectorOptions;
+	this.update_inspector_actions = update_inspector_actions;
+	this.setupInspector = setupInspector;
+	this.enhanceDynamicActions = enhanceDynamicActions;
+	this.scheduleActionEnhancement = scheduleActionEnhancement;
+	this.scheduleSelectionUpdate = scheduleSelectionUpdate;
+	this.scheduleLayoutRefresh = scheduleLayoutRefresh;
+	this.setupLayoutObserver = setupLayoutObserver;
+	this.openDeveloperShortcut = openDeveloperShortcut;
+	this.setupDeveloperShortcuts = setupDeveloperShortcuts;
+	this.setupSearch = setupSearch;
+	this.setupRecent = setupRecent;
+	this.setupObservers = setupObservers;
+	this.init = init;
 }
 
 task.events.events1 = new Events1();
@@ -890,7 +2461,7 @@ function Events2() { // sys_roles
 		table_height = Math.max(task.center_panel.height() - item.task.view_panel.height(), 400);
 		item.edit_options.fields = ['f_name'];
 		item.edit_options.title = item.task.language.roles + task.help_badge('https://jampy-docs-v7.readthedocs.io/en/latest/admin/roles.html');
-		if (item.view_form.hasClass('modal')) {
+		if (item.view_form.hasClass('dialog')) {
 			table_height = 460;
 			item.view_options.width = 560;
 			item.view_form.find("#priv-panel").remove();
@@ -1116,13 +2687,13 @@ function Events3() { // sys_items
 				'f_visible', 'f_keep_history', 'f_edit_lock', 'f_copy_of'];
 			item.edit_options.fields = ['f_name', 'f_item_name', 'f_table_name'];
 			if (item.task._manual_update) {
-				item.sys_fields.view_options.fields = ['f_name', 'f_field_name',  'f_db_field_name',
+				item.sys_fields.view_options.fields = ['id', 'f_name', 'f_field_name',  'f_db_field_name',
 					'f_data_type', 'f_size', 'f_required', 'f_read_only', 'f_object',
 					'f_object_field', 'f_master_field', 'f_enable_typehead',
 					'f_lookup_values'];//, 'f_alignment', 'f_default'];
 			}
 			else {
-				item.sys_fields.view_options.fields = ['f_name', 'f_field_name', 'f_db_field_name',
+				item.sys_fields.view_options.fields = ['id', 'f_name', 'f_field_name', 'f_db_field_name',
 					'f_data_type', 'f_size', 'f_required', 'f_read_only', 'f_object',
 					'f_object_field', 'f_master_field', 'f_enable_typehead',
 					'f_lookup_values'];//, 'f_alignment', 'f_default'];
@@ -1646,7 +3217,7 @@ function Events3() { // sys_items
 		}
 	}
 	
-	function update_field_selections(item, creating, added_id, deleted_id) {
+	/*function update_field_selections(item, creating, added_id, deleted_id) {
 		let result = item.selections.slice(),
 			clone = item.clone();
 		if (deleted_id) {		
@@ -1681,6 +3252,45 @@ function Events3() { // sys_items
 				}
 			}
 		}
+		return result;
+	}*/
+	
+	function update_field_selections(item, creating, added_id, deleted_id) {
+		let result = item.selections.slice(),
+			clone = item.clone();
+	
+		if (deleted_id) {		
+			clone.each(function(c) {
+				let index = result.indexOf(c.id.value);
+				if (index !== -1 && c.f_master_field.value === deleted_id) {
+					result.splice(index, 1);
+				}
+			});
+		}
+	
+		if (added_id) {
+			if (clone.locate('id', added_id)) {
+				let index,
+					master_id = clone.f_master_field.value;
+	
+				if (master_id) {
+					index = result.indexOf(master_id);
+					if (index === -1) {
+						if (!creating) {
+							let fields_clone = task.sys_items.sys_fields.clone();
+							if (fields_clone.locate('id', master_id)) {
+								return result;
+							}
+						}
+						let added_index = result.indexOf(added_id);
+						if (added_index !== -1) {
+							result.splice(added_index, 1);
+						}
+					}
+				}
+			}
+		}
+	
 		return result;
 	}
 	
@@ -1877,7 +3487,7 @@ function Events3() { // sys_items
 		}
 		else {
 			item.edit_form.find('h5.form-title').html(caption + 
-				' <span class="text-muted">' + item.f_item_name.value + '</span>' + link);
+				' <span class="fg-secondary">' + item.f_item_name.value + '</span>' + link);
 		}
 	}
 	
@@ -2186,7 +3796,7 @@ function Events3() { // sys_items
 			}
 			view_object = { 0: ['', {}, [], {}, list, []] };
 		}
-		title = item.task.language.viewing + ' <span class="text-muted">' + item.f_item_name.value + '</span>' + help_link;
+		title = item.task.language.viewing + ' <span class="fg-secondary">' + item.f_item_name.value + '</span>' + help_link;
 		item.task.sys_fields_editor.fields_editor('view', item, title, source_def, get_fields_list(item.task), dest_def, view_object, save_view);
 	}
 	
@@ -2256,7 +3866,7 @@ function Events3() { // sys_items
 			edit_object = { 0: ['', {}, [], [['', [[{}, list, '']]]]] };
 		}
 		
-		title = item.task.language.editing + ' <span class="text-muted">' + item.f_item_name.value + '</span>' + help_link;
+		title = item.task.language.editing + ' <span class="fg-secondary">' + item.f_item_name.value + '</span>' + help_link;
 		item.task.sys_fields_editor.fields_editor('edit', item, title, source_def, get_fields_list(item.task), dest_def, edit_object, save_edit);
 	}
 	
@@ -2395,7 +4005,7 @@ function Events3() { // sys_items
 			['param3', item.task.language.field, true],
 			['row_count', '', false]
 		];
-		title = item.task.language.details + ' <span class="text-muted">' + item.f_item_name.value + '</span>' + help_link;
+		title = item.task.language.details + ' <span class="fg-secondary">' + item.f_item_name.value + '</span>' + help_link;
 		item.task.sys_fields_editor.fields_editor('details', item, title, source_def, source_list, dest_def, dest_list, save_edit, undefined, true);
 	}
 	
@@ -2422,7 +4032,7 @@ function Events3() { // sys_items
 			['name', item.task.language.caption_name, true, '80%'],
 			['param1', item.task.language.caption_descening, true]
 		];
-		title = item.task.language.order + ' <span class="text-muted">' + item.f_item_name.value + '</span>' + help_link;
+		title = item.task.language.order + ' <span class="fg-secondary">' + item.f_item_name.value + '</span>' + help_link;
 		item.task.sys_fields_editor.fields_editor('order', item, title, source_def, get_fields_list(item.task), dest_def, info.order_list, save_view);
 	}
 	
@@ -2463,20 +4073,27 @@ function Events3() { // sys_items
 			['id', '', false],
 			['name', item.task.language.caption_name, true]
 		];
-		title = item.task.language.reports + ' <span class="text-muted">' + item.f_item_name.value + '</span>' + help_link;
+		title = item.task.language.reports + ' <span class="fg-secondary">' + item.f_item_name.value + '</span>' + help_link;
 		item.task.sys_fields_editor.fields_editor('reports', item, title, source_def, get_reports_list(item), dest_def, info.reports_list, save_edit);
 	}
 	
 	function filters_setup(item) {
+		try {
 		var help_link = task.help_badge('https://jampy-docs-v7.readthedocs.io/en/latest/admin/items/filters_dialog.html');
-		item.task.sys_filters.set_where({owner_rec_id: item.id.value});
-		item.task.sys_filters.set_order_by(['f_index']);
-		item.task.sys_filters.view_options.fields = ['f_name', 'f_filter_name', 'f_type', 'f_field', 'f_visible'];
-		item.task.sys_filters.edit_options.fields = ['f_field', 'f_name', 'f_filter_name', 'f_type', 'f_placeholder',
-			'f_help', 'f_visible'];
-		item.task.sys_filters.view_options.title = item.task.language.Filters + ' <span class="text-muted">' + 
+		var filters = item.task.sys_filters.copy();
+			filters.set_where({owner_rec_id: item.id.value});
+			filters.set_order_by(['f_index']);
+			filters.view_options.fields = ['f_name', 'f_filter_name', 'f_type', 'f_field', 'f_visible'];
+			//item.task.sys_filters.edit_options.width = 900;
+			//item.task.sys_filters.edit_options.fields = ['f_field', 'f_name', 'f_filter_name', 'f_type', 'f_placeholder',
+			//	'f_help', 'f_visible'];
+			filters.view_options.title = item.task.language.Filters + ' <span class="fg-secondary">' + 
 			item.f_item_name.value + '</span>' + help_link;
-		item.task.sys_filters.view();
+			filters.view();
+		}
+		catch(error) {
+			console.log(error);
+		}
 	}
 	
 	function indices_setup(item) {
@@ -2484,7 +4101,7 @@ function Events3() { // sys_items
 			help_link = task.help_badge('https://jampy-docs-v7.readthedocs.io/en/latest/admin/items/indices_dialog.html');
 		indices.foreign_index = false;
 		indices.set_where({owner_rec_id: item.id.value, f_foreign_index: false});
-		indices.view_options.title = item.task.language.Indices + ' <span class="text-muted">' + 
+		indices.view_options.title = item.task.language.Indices + ' <span class="fg-secondary">' + 
 			item.f_item_name.value + '</span>' + help_link;
 		indices.view();
 	}
@@ -2494,7 +4111,7 @@ function Events3() { // sys_items
 			help_link = task.help_badge('https://jampy-docs-v7.readthedocs.io/en/latest/admin/items/foreign_keys_dialog.html');	
 		indices.foreign_index = true;
 		indices.set_where({owner_rec_id: item.id.value, f_foreign_index: true});
-		indices.view_options.title = 'Foreign keys <span class="text-muted">' + 
+		indices.view_options.title = 'Foreign keys <span class="fg-secondary">' + 
 			item.f_item_name.value + '</span>' + help_link;
 		indices.view();
 	}
@@ -2509,7 +4126,7 @@ function Events3() { // sys_items
 		fields = ['f_name', 'f_param_name','f_data_type', 'f_object', 'f_object_field', 'f_enable_typehead', 'f_multi_select',
 			'f_multi_select_all', 'f_lookup_values', 'f_required', 'f_alignment', 'f_placeholder', 'f_help', 'f_visible'];
 		item.task.sys_report_params.edit_options.fields = fields;
-		item.task.sys_report_params.view_options.title = item.task.language.Params + ' <span class="text-muted">' + 
+		item.task.sys_report_params.view_options.title = item.task.language.Params + ' <span class="fg-secondary">' + 
 			item.f_item_name.value + '</span>' + task.help_badge('https://jampy-docs-v7.readthedocs.io/en/latest/programming/reports/report_parameters.html');
 		item.task.sys_report_params.view();
 	}
@@ -2795,7 +4412,7 @@ function Events3() { // sys_items
 			}
 		}
 		imp.on_view_form_shown = function(imp) {
-			imp.view_form.find('.modal-footer').show();
+			imp.view_form.find('.dialog-footer').show();
 			imp.view_form.find('#import-btn').click(function(e) {
 				e.preventDefault();
 				import_table(item, imp);
@@ -2919,6 +4536,16 @@ function Events3() { // sys_items
 		task.report_templates.view_options.title = item.task.language.upload_ren_repo_templ + task.help_badge('https://jampy-docs-v7.readthedocs.io/en/latest/programming/reports/report_parameters.html');
 		task.report_templates.view();
 	}
+	
+	function on_field_get_html(field) {
+		if (field.field_type === 'boolean') {
+			if (field.value) {
+				return '<i class="bi bi-toggle-on"></i>';
+			}   else {
+				 return '<i class="bi bi-toggle-off"></i>';
+			}
+		}
+	}
 	this.init_fields = init_fields;
 	this.init_buttons = init_buttons;
 	this.tree_changed = tree_changed;
@@ -2983,6 +4610,7 @@ function Events3() { // sys_items
 	this.move_to_group = move_to_group;
 	this.on_edit_form_closed = on_edit_form_closed;
 	this.read_report_folder = read_report_folder;
+	this.on_field_get_html = on_field_get_html;
 }
 
 task.events.events3 = new Events3();
@@ -3239,7 +4867,7 @@ function Events9() { // app_builder.catalogs.sys_langs
 			fields: ['f_eng_str', 'f_value'],
 		});
 	
-		item.edit_form.find('.modal-footer #new-btn').click(function(e) {
+		item.edit_form.find('.dialog-footer #new-btn').click(function(e) {
 			var tr = item.transl_table.copy({handlers: false});
 			e.preventDefault();
 			tr.init_edit_options = function(tr, options) {
@@ -3265,7 +4893,7 @@ function Events9() { // app_builder.catalogs.sys_langs
 			tr.open({open_empty: true});
 			tr.append_record();
 		});
-		item.edit_form.find('.modal-footer #delete-btn').click(function(e) {
+		item.edit_form.find('.dialog-footer #delete-btn').click(function(e) {
 			e.preventDefault();
 			item.question('Delete the record?',
 				function() {
@@ -3473,7 +5101,7 @@ function Events10() { // app_builder.catalogs.sys_tasks
 	}
 	
 	function display_fields(item) {
-		return;
+		//return;
 		item.each_field(function(f) {
 			if (f.read_only) {
 				f.hide(true);
@@ -3886,7 +5514,7 @@ function Events14() { // app_builder.catalogs.sys_code_editor
 	}, true);
 	
 	function show_tab(task, tag) {
-		$('ul#task-tabs li button').removeClass('active');
+		/*$('ul#task-tabs li button').removeClass('active');
 		$('ul#task-tabs li button#' + tag).addClass('active');
 		if (tag === 'admin') {
 			$('#tab-content #code-editor').hide();
@@ -3899,11 +5527,29 @@ function Events14() { // app_builder.catalogs.sys_code_editor
 		task.resize_elements(task);
 		if (tag !== 'admin') {
 			select_editor(task, tag);
+		}*/
+	
+		$('ul#task-tabs li button').removeClass('active');
+		$('ul#task-tabs li button#' + tag).addClass('active');
+	
+		if (tag === 'admin') {
+			$('#tab-content #code-editor').hide();
+			$('#tab-content #admin').show();
+			task.resize_elements(task);
+		} else {
+			$('#tab-content #admin').hide();
+			$('#tab-content #code-editor').show();
+			
+			// 1. Build/attach model and info-tabs DOM first
+			select_editor(task, tag);
+			
+			// 2. Measure and lock heights AFTER all tab DOM elements are created and visible
+			task.resize_elements(task);
 		}
 	}
 	
 	function show_editor(task, info) {
-		var tag = info.tag;
+		/*var tag = info.tag;
 		if (task.tabs[tag]) {
 			show_tab(task, tag);
 		}
@@ -3911,6 +5557,22 @@ function Events14() { // app_builder.catalogs.sys_code_editor
 			$('ul#task-tabs').append(
 				'<li class="nav-item" role="editortab">' +
 					'<button class="nav-link active" id="' + tag + '" data-bs-toggle="tab" type="button" role="tab">' +
+						'<span> ' + info.name + ' </span><i class="bi bi-x-lg close-editor-btn ms-1"></i>' +
+					'</button>' +
+				'</li>'
+			);
+			task.tabs[tag] = info;
+			show_tab(task, tag);
+		}*/
+	
+		var tag = info.tag;
+		if (task.tabs[tag]) {
+			show_tab(task, tag);
+		} else {
+			// Removed data-bs-toggle="tab" so Bootstrap does not override tab switching/focus
+			$('ul#task-tabs').append(
+				'<li class="nav-item" role="editortab">' +
+					'<button class="nav-link active" id="' + tag + '" type="button" role="tab">' +
 						'<span> ' + info.name + ' </span><i class="bi bi-x-lg close-editor-btn ms-1"></i>' +
 					'</button>' +
 				'</li>'
@@ -3970,14 +5632,42 @@ function Events14() { // app_builder.catalogs.sys_code_editor
 	
 	
 	function do_init_editor(task) {
-		let theme = getAceTheme(task.sys_params.f_ace_theme.value);
-	
+		/*let theme = getAceTheme(task.sys_params.f_ace_theme.value);
 		task.editor = monaco.editor.create(document.getElementById("editor"), {
 			value: "",
 			language: "plaintext",
 			theme: theme,
 			automaticLayout: true
+		});*/
+	
+		let theme = getAceTheme(task.sys_params.f_ace_theme.value);
+	
+		const editorBox = document.getElementById("editor-box");
+		const editorEl = document.getElementById("editor");
+	
+		editorBox.style.display = "flex";
+		editorBox.style.flexDirection = "column";
+		editorBox.style.overflow = "hidden";
+	
+		editorEl.style.flex = "1 1 auto";
+		editorEl.style.minHeight = "0";
+		editorEl.style.width = "100%";
+	
+		task.editor = monaco.editor.create(editorEl, {
+			value: "",
+			language: "plaintext",
+			theme: theme
 		});
+	
+		// Automatically match Monaco to #editor-box whenever #editor-box resizes
+		if (window.ResizeObserver) {
+			const ro = new ResizeObserver(() => {
+				if (task.editor && $(editorBox).is(':visible')) {
+					task.editor.layout();
+				}
+			});
+			ro.observe(editorBox);
+		}
 	}
 	
 	function init_editor(task) {
@@ -4048,29 +5738,57 @@ function Events14() { // app_builder.catalogs.sys_code_editor
 	
 		//search inside tabs
 		task.code_editor.on('input', '.tab-tree-search', function() {
-			let query = $(this).val().toLowerCase().trim();
+			let $input = $(this);
+			let query = $input.val().toLowerCase().trim();
 			let activeTabId = task.code_editor.find('#editor-tabs > .nav > li button.active').attr('id');
 			let $activeTree = task.code_editor.find('#editor-tabs #info-grids div.info-tree.' + activeTabId);
+			let $clearBtn = task.code_editor.find('.tab-tree-search-clear');
+	
+			if (query) {
+				$clearBtn.removeClass('d-none');
+			} else {
+				$clearBtn.addClass('d-none');
+			}
+	
+			if (!$activeTree.length) return;
+	
+			let $items = $activeTree.find('li');
+			let $uls = $activeTree.find('ul');
+			$activeTree.toggleClass('builder-tree-filtering', !!query);
 	
 			if (!query) {
-				// Reset all list items back to default layout state
-				$activeTree.find('li').show();
+				$items.show();
+				$uls.each(function() {
+					if ($(this).parent().hasClass('collapsed')) {
+						$(this).hide();
+					} else {
+						$(this).show();
+					}
+				});
 				return;
 			}
 	
-			// Hide all items initially
-			$activeTree.find('li').hide();
+			$items.hide();
+			$uls.hide();
 	
-			// Only show items whose direct text matches the search query
 			$activeTree.find('span.tree-text').each(function() {
 				let $span = $(this);
-				let text = ($span.data('name') || $span.text()).toLowerCase();
+				let text = ($span.data('name') || $span.text() || '').toLowerCase().trim();
 	
 				if (text.indexOf(query) !== -1) {
-					// Show only the matching line item (without forcing parent container expansion)
-					$span.closest('li').show();
+					let $li = $span.closest('li');
+					$li.show();
+					$li.parents('li').show();
+					$li.parents('ul').show();
+					$li.find('li').show();
+					$li.find('ul').show();
 				}
 			});
+		});
+	
+		task.code_editor.on('click', '.tab-tree-search-clear', function() {
+			let $input = task.code_editor.find('.tab-tree-search');
+			$input.val('').trigger('input').focus();
 		});
 	}
 	
@@ -4097,7 +5815,6 @@ function Events14() { // app_builder.catalogs.sys_code_editor
 			else if (info.ext === "css") language = "css";
 	
 			model = monaco.editor.createModel(info.doc, language);
-	
 			info.model = model;
 	
 			create_info_tabs(task, tag);
@@ -4106,11 +5823,12 @@ function Events14() { // app_builder.catalogs.sys_code_editor
 			model = info.model;
 		}
 	
-		task.editor.setModel(model);
-	
 		if (typeof info.initialVersionId === 'undefined') {
-			info.initialVersionId = info.model.getAlternativeVersionId();
+			info.initialVersionId = model.getAlternativeVersionId();
 		}
+	
+		task.currentTag = tag;
+		task.editor.setModel(model);
 	
 		if (info.viewState) {
 			task.editor.restoreViewState(info.viewState);
@@ -4118,25 +5836,22 @@ function Events14() { // app_builder.catalogs.sys_code_editor
 		task.editor.focus();
 	
 		show_info_tabs(task, info);
-		update_buttons(task);
-		task.resize_elements(task);
+		update_buttons(task); 
+		task.resize_elements(task);*/
 	
-		task.currentTag = tag;*/
 		var info = task.tabs[tag],
 			model;
 	
-		// --- save current tab view state before switching ---
-		if (task.editor && task.currentTag) {
-			const currentInfo = task.tabs[task.currentTag];
-			if (currentInfo) {
-				currentInfo.viewState = task.editor.saveViewState();
-			}
+		// 1. Save current tab view state prior to switching model
+		if (task.editor && task.currentTag && task.tabs[task.currentTag]) {
+			task.tabs[task.currentTag].viewState = task.editor.saveViewState();
 		}
 	
 		if (task.editor === undefined) {
-			init_editor(task); // must call monaco.editor.create(...)
+			init_editor(task);
 		}
 	
+		// 2. Initialize or fetch model
 		if (!info.model) {
 			var language = "plaintext";
 			if (info.ext === "py") language = "python";
@@ -4148,37 +5863,37 @@ function Events14() { // app_builder.catalogs.sys_code_editor
 			info.model = model;
 	
 			create_info_tabs(task, tag);
-			$(task.editor.getDomNode()).focus();
 		} else {
 			model = info.model;
 		}
 	
-		// Set initialVersionId for tab before attaching model to prevent race condition
 		if (typeof info.initialVersionId === 'undefined') {
 			info.initialVersionId = model.getAlternativeVersionId();
 		}
 	
-		// Remember which tag is active BEFORE setting model and updating buttons
 		task.currentTag = tag;
 	
-		// Attach model
+		// 3. Attach model
 		task.editor.setModel(model);
 	
-		// --- restore cursor/scroll state for this tab ---
-		if (info.viewState) {
-			task.editor.restoreViewState(info.viewState);
-		}
-		task.editor.focus();
-	
-		// Jam.py UI helpers
+		// 4. Update side info panels
 		show_info_tabs(task, info);
-		update_buttons(task); // Now accurately updates ok-btn for the selected tab
-		task.resize_elements(task);
+		update_buttons(task);
+	
+		// 5. Force Monaco layout calculation and restore viewState/focus after paint
+		requestAnimationFrame(function() {
+			if (task.editor) {
+				task.editor.layout();
+				if (info.viewState) {
+					task.editor.restoreViewState(info.viewState);
+				}
+				task.editor.focus();
+			}
+		});
 	}
 	
-	
 	function show_info_tabs(task, info) {
-		task.code_editor.find("#editor-tabs").detach();
+		/*task.code_editor.find("#editor-tabs").detach();
 		task.code_editor.find('#left-box').append(info.editor_tabs);
 		add_tree(task, task.task_dict, "task");
 		if ($('#editor-tabs li button#fields').length && info.item_id) {
@@ -4195,6 +5910,28 @@ function Events14() { // app_builder.catalogs.sys_code_editor
 			task.code_editor.find("#left-box").hide();
 		}
 		else {
+			task.code_editor.find("#left-box").show();
+		}*/
+		
+		if (info.editor_tabs) {
+			task.code_editor.find("#editor-tabs").detach();
+			task.code_editor.find('#left-box').append(info.editor_tabs);
+		}
+		
+		if ($('#editor-tabs li button#fields').length && info.item_id) {
+			if (info.table_id) {
+				info.fields = task.task_item_fields[info.table_id];
+			} else {
+				info.fields = task.task_item_fields[info.item_id];
+			}
+			add_tree(task, info.fields, "fields");
+		}
+	
+		info_tab_clicked(task, $('#editor-tabs li button.active'));
+	
+		if (info.name === 'project.css') {
+			task.code_editor.find("#left-box").hide();
+		} else {
 			task.code_editor.find("#left-box").show();
 		}
 	}
@@ -4395,7 +6132,11 @@ function Events14() { // app_builder.catalogs.sys_code_editor
 					'<ul class="nav nav-tabs editor">' +
 					'</ul>' +
 					'<div class="p-1 border-bottom info-search-box">' +
-						'<input type="text" class="form-control form-control-sm tab-tree-search" placeholder="Search...">' +
+						'<div class="input-group input-group-sm">' +
+							'<span class="input-group-text bg-transparent border-end-0"><i class="bi bi-search"></i></span>' +
+							'<input type="search" class="form-control tab-tree-search border-start-0 border-end-0 shadow-none" placeholder="Search tree...">' +
+							'<button type="button" class="btn btn-outline-secondary border-start-0 tab-tree-search-clear d-none" title="Clear search"><i class="bi bi-x"></i></button>' +
+						'</div>' +
 					'</div>' +
 					'<div id="info-grids">' +
 					'</div>' +
@@ -4776,7 +6517,7 @@ function Events14() { // app_builder.catalogs.sys_code_editor
 	}
 	
 	function resize(task, height) {
-		if (task.code_editor.is(':visible')) {
+		/*if (task.code_editor.is(':visible')) {
 			var footer = task.code_editor.find('.editor-footer'),
 				center_box = task.code_editor.find("#center-box"),
 				editor_box = task.code_editor.find("#editor-box"),
@@ -4803,8 +6544,31 @@ function Events14() { // app_builder.catalogs.sys_code_editor
 			info_grids.show();
 			update_tab_height(task);
 			if (task.editor) {
-				// task.editor.resize();
+				task.editor.resize();
 			}
+		}*/
+	
+		if (task.code_editor.is(':visible')) {
+			var footer = task.code_editor.find('.editor-footer'),
+				center_box = task.code_editor.find("#center-box"),
+				editor_box = task.code_editor.find("#editor-box"),
+				left_box = task.code_editor.find('#left-box'),
+				editor_tabs = task.code_editor.find('#editor-tabs'),
+				info_grids = task.code_editor.find('#info-grids'),
+				tabs_height = task.code_editor.find('ul.nav-tabs').outerHeight() || 0,
+				search_height = task.code_editor.find('.info-search-box').outerHeight(true) || 0;
+	
+			var centerTop = center_box.offset().top;
+			var footerHeight = footer.length ? footer.outerHeight(true) : 0;
+			var availableHeight = Math.max(150, Math.floor($(window).height() - centerTop - footerHeight - 12));
+	
+			center_box.css('height', availableHeight + 'px');
+			editor_box.css('height', availableHeight + 'px');
+			left_box.css('height', availableHeight + 'px');
+			editor_tabs.css('height', availableHeight + 'px');
+			info_grids.css('height', Math.max(50, availableHeight - tabs_height - search_height - 10) + 'px');
+	
+			update_tab_height(task);
 		}
 	}
 	
@@ -5080,31 +6844,31 @@ function Events15() { // app_builder.catalogs.sys_fields_editor
 					}
 				);
 				item.view_form.find('#add-tab-btn')
-					.tooltip({placement: 'bottom', title: 'New tab', trigger: 'hover'})
+					//.tooltip({placement: 'bottom', title: 'New tab', trigger: 'hover'})
 					.click(function(e) {
 						e.preventDefault();
 						change_ed(item, 'new_tab');
 					});
 				item.view_form.find('#edit-tab-btn')
-					.tooltip({placement: 'bottom', title: 'Edit tab', trigger: 'hover'})
+					//.tooltip({placement: 'bottom', title: 'Edit tab', trigger: 'hover'})
 					.click(function(e) {
 						e.preventDefault();
 						change_ed(item, 'edit_tab');
 					});
 				item.view_form.find('#delete-tab-btn')
-					.tooltip({placement: 'bottom', title: 'Delete tab', trigger: 'hover'})
+					//.tooltip({placement: 'bottom', title: 'Delete tab', trigger: 'hover'})
 					.click(function(e) {
 						e.preventDefault();
 						change_ed(item, 'del_tab');
 					});
 				item.view_form.find('#add-band-btn')
-					.tooltip({placement: 'top', title: 'New band', trigger: 'hover'})
+					//.tooltip({placement: 'top', title: 'New band', trigger: 'hover'})
 					.click(function(e) {
 						e.preventDefault();
 						change_ed(item, 'new_band');
 					});
 				item.view_form.find('#delete-band-btn')
-					.tooltip({placement: 'top', title: 'Delete band', trigger: 'hover'})
+					//.tooltip({placement: 'top', title: 'Delete band', trigger: 'hover'})
 					.click(function(e) {
 						e.preventDefault();
 						change_ed(item, 'del_band');
@@ -5432,7 +7196,7 @@ function Events15() { // app_builder.catalogs.sys_fields_editor
 	
 	function on_view_form_shown(item) {
 		set_editor_type(item);
-		item.view_form.find('.col-md-6').removeClass('col-md-6').addClass('col-md-7');
+		item.view_form.find('.md:col-6').removeClass('md:col-6').addClass('md:col-7');
 	}
 	
 	function set_layout(item) {
@@ -6215,10 +7979,11 @@ function Events23() { // app_builder.details.sys_filters
 	//	item.view_form.find('.btn').each(function() {
 	//		btn_width += $(this).outerWidth();
 	//	})
-	//	item.view_form.find('#up-btn').css('margin-left', (item.view_form.find('.modal-footer').innerWidth() - btn_width) / 2 );
+	//	item.view_form.find('#up-btn').css('margin-left', (item.view_form.find('.dialog-footer').innerWidth() - btn_width) / 2 );
 	}
 	
 	function on_edit_form_created(item) {
+		//item.edit_options.width = 750;
 		item.edit_form.find('textarea.f_help').attr('rows', 3).height(40);
 		update_multi_select_all(item);
 	}
@@ -6248,6 +8013,7 @@ function Events23() { // app_builder.details.sys_filters
 	function on_field_changed(field, lookup_item) {
 		var fields,
 			item = field.owner;
+	
 		if (field.field_name === 'f_field') {
 			fields = item.task.sys_fields.copy();
 			fields.set_where({id: field.value});
@@ -6256,20 +8022,110 @@ function Events23() { // app_builder.details.sys_filters
 			item.f_filter_name.value = fields.f_field_name.value;
 			item.f_help.value = fields.f_help.value;
 		}
+	
+		if (field.field_name === 'f_joined_filter') {
+			if (field.value) {
+				fields = item.task.sys_fields.copy();
+				fields.set_where({id: item.f_field.value});
+				fields.open();
+	
+				//autofill if reverse join is false
+				if (!item.f_reverse_join.value) {
+					const items = task.sys_items.copy();
+					items.set_where({id: fields.owner_rec_id.value});
+					items.open();
+	
+					item.f_lookup_filter_item.value = items.id.value;
+					item.f_lookup_filter_item.lookup_value = items.f_item_name.value;
+				}
+	
+				item.f_lookup_filter_item.read_only = false;
+				item.f_lookup_filter_item.required = true;
+				item.f_reverse_join.read_only = false;
+	
+				item.f_lookup_filter_item1.read_only = false;
+				item.f_lookup_filter_field1.read_only = false;
+				item.f_lookup_filter_item1.required = true;
+				item.f_lookup_filter_field1.required = true;
+	
+				item.f_lookup_filter_item2.read_only = false;
+				item.f_lookup_filter_field2.read_only = false;
+				item.f_lookup_filter_item3.read_only = false;
+				item.f_lookup_filter_field3.read_only = false;
+			}   else {
+				item.f_lookup_filter_item.read_only = true;
+				item.f_lookup_filter_item.required = false;
+				item.f_lookup_filter_item.value = null;
+				item.f_reverse_join.value = false;
+				item.f_reverse_join.read_only = true;
+	
+				item.f_lookup_filter_item1.read_only = true;
+				item.f_lookup_filter_field1.read_only = true;
+				item.f_lookup_filter_item1.required = false;
+				item.f_lookup_filter_item1.value = null;
+				item.f_lookup_filter_field1.required = false;
+				item.f_lookup_filter_field1.value = null
+	
+				item.f_lookup_filter_item2.read_only = true;
+				item.f_lookup_filter_item2.value = null;
+				item.f_lookup_filter_field2.read_only = true;
+				item.f_lookup_filter_field2.value = null;
+				item.f_lookup_filter_item3.read_only = true;
+				item.f_lookup_filter_item3.value = null;
+				item.f_lookup_filter_field3.read_only = true;
+				item.f_lookup_filter_field3.value = null;
+			}
+		}
 	//	update_multi_select_all(item);
 	}
 	
 	function on_field_select_value(field, lookup_item) {
-		var items,
-			item = field.owner;
+		//var items,
+		const item = field.owner;
 		if (field.field_name === 'f_field') {
-			items = item.copy();
-			lookup_item.set_where({
+			//items = item.copy();
+			
+			/*lookup_item.set_where({
 				owner_rec_id: item.task.sys_items.id.value,
 				f_master_field__isnull: true
+			});*/
+			lookup_item.set_where({
+				owner_rec_id: item.task.sys_items.id.value,
 			});
-			lookup_item.set_view_fields(['f_field_name', 'f_name']);
+			lookup_item.set_view_fields(['f_field_name', 'f_name', 'owner_rec_id']);
 			lookup_item.set_order_by(['f_field_name']);
+		}
+	
+		if (field.field_name === 'f_lookup_filter_field1') {
+			lookup_item.set_where({
+				owner_rec_id: item.f_lookup_filter_item1.value,
+			});
+			lookup_item.set_view_fields(['f_field_name', 'f_name', 'owner_rec_id']);
+			lookup_item.set_order_by(['f_field_name']);
+		}
+	
+		if (field.field_name === 'f_lookup_filter_field2') {
+			lookup_item.set_where({
+				owner_rec_id: item.f_lookup_filter_item2.value,
+			});
+			lookup_item.set_view_fields(['id', 'f_field_name', 'f_name', 'owner_rec_id']);
+			lookup_item.set_order_by(['f_field_name']);
+		}
+	
+		if (field.field_name === 'f_lookup_filter_field3') {
+			lookup_item.set_where({
+				owner_rec_id: item.f_lookup_filter_item3.value
+			});
+			lookup_item.set_view_fields(['id', 'f_field_name', 'f_name', 'owner_rec_id']);
+			lookup_item.set_order_by(['f_field_name']);
+		}
+	
+		if (['f_lookup_filter_item', 'f_lookup_filter_item1', 'f_lookup_filter_item2', 'f_lookup_filter_item3'].includes(field.field_name)) {
+			lookup_item.set_where({type_id__in: [item.task.item_types.ITEM_TYPE, task.item_types.TABLE_TYPE], 
+				table_id: 0, f_copy_of__isnull: true, f_virtual_table__isnull: true
+			});
+			lookup_item.set_view_fields(['id', 'f_item_name', 'f_table_name']);
+			lookup_item.set_order_by(['id']);
 		}
 	}
 	
@@ -6283,6 +8139,54 @@ function Events23() { // app_builder.details.sys_filters
 		});
 		item.apply();
 	}
+	
+	function on_edit_form_shown(item) {
+		if (!item.is_new()) {
+			if (item.f_joined_filter.value) {
+				item.f_lookup_filter_item.required = true;
+				item.f_lookup_filter_item.read_only = false;
+				item.f_reverse_join.read_only = false;
+	
+				item.f_lookup_filter_item1.read_only = false;
+				item.f_lookup_filter_field1.read_only = false;
+				item.f_lookup_filter_item1.required = true;
+				item.f_lookup_filter_field1.required = true;
+	
+				item.f_lookup_filter_item2.read_only = false;
+				item.f_lookup_filter_field2.read_only = false;
+				item.f_lookup_filter_item3.read_only = false;
+				item.f_lookup_filter_field3.read_only = false;
+			}   else {
+				item.f_lookup_filter_item.required = false;
+				item.f_lookup_filter_item.read_only = true;
+				item.f_reverse_join.read_only = true;
+	
+				item.f_lookup_filter_item1.read_only = true;
+				item.f_lookup_filter_field1.read_only = true;
+				item.f_lookup_filter_item1.required = false;
+				item.f_lookup_filter_field1.required = false;
+	
+				item.f_lookup_filter_item2.read_only = true;
+				item.f_lookup_filter_field2.read_only = true;
+				item.f_lookup_filter_item3.read_only = true;
+				item.f_lookup_filter_field3.read_only = true;
+			}
+		}   else {
+			item.f_lookup_filter_item.required = false;
+			item.f_lookup_filter_item.read_only = true;
+			item.f_reverse_join.read_only = true;
+	
+			item.f_lookup_filter_item1.read_only = true;
+			item.f_lookup_filter_field1.read_only = true;
+			item.f_lookup_filter_item1.required = false;
+			item.f_lookup_filter_field1.required = false;
+	
+			item.f_lookup_filter_item2.read_only = true;
+			item.f_lookup_filter_field2.read_only = true;
+			item.f_lookup_filter_item3.read_only = true;
+			item.f_lookup_filter_field3.read_only = true;
+		}
+	}
 	this.on_view_form_created = on_view_form_created;
 	this.on_view_form_shown = on_view_form_shown;
 	this.on_edit_form_created = on_edit_form_created;
@@ -6292,6 +8196,7 @@ function Events23() { // app_builder.details.sys_filters
 	this.on_field_changed = on_field_changed;
 	this.on_field_select_value = on_field_select_value;
 	this.on_view_form_close_query = on_view_form_close_query;
+	this.on_edit_form_shown = on_edit_form_shown;
 }
 
 task.events.events23 = new Events23();
@@ -6543,7 +8448,7 @@ function Events26() { // app_builder.catalogs.sys_items.sys_fields
 			{fields: ['f_image_camera'], col_count: 1, label_size: 2});
 		item.create_inputs(intface.find("#image-interface3"),
 			{fields: ['f_image_placeholder']});
-		item.create_inputs(calculation, {fields: ['f_calc_item', 'f_calc_lookup_field', 'f_calc_field', 'f_calc_op']});
+		item.create_inputs(calculation, {fields: ['f_empty_calc', 'f_calc_item', 'f_calc_lookup_field', 'f_calc_field', 'f_calc_op']});
 	
 		update_read_only(item);
 		update_iterface_tab(item);
@@ -6604,11 +8509,27 @@ function Events26() { // app_builder.catalogs.sys_items.sys_fields
 		let caption = 'Field Editor',
 			link = task.help_badge('https://jampy-docs-v7.readthedocs.io/en/latest/admin/items/field_editor_dialog.html');
 		if (item.f_field_name.value) {
-			item.edit_form.find('h4.modal-title')
+			item.edit_form.find('h4.dialog-title')
 				.html(caption + ' <span class="editor-title">' + item.f_field_name.value + '</span>' + link);
 		}
 		else {
-			item.edit_form.find('h4.modal-title').html(caption + link);
+			item.edit_form.find('h4.dialog-title').html(caption + link);
+		}
+	
+		if (!item.is_new()) {
+			if (item.f_empty_calc.value) {
+				item.f_calc_item.read_only = true;
+				item.f_calc_lookup_field.read_only = true;
+			}	else {
+				item.f_calc_item.read_only = false;
+				item.f_calc_lookup_field.read_only = false;
+			}
+	
+			if (item.f_calc_item.value) {
+				item.f_empty_calc.read_only = true;
+			}	else {
+				item.f_empty_calc.read_only = false;
+			}
 		}
 	}
 	
@@ -6634,6 +8555,7 @@ function Events26() { // app_builder.catalogs.sys_items.sys_fields
 			id_value,
 			where;
 		lookup_item.table_options.sortable = true;
+		lookup_item.table_options.multiselect = false;
 		if (lookup_item.item_name === 'sys_items') {
 			lookup_item.set_view_fields(['id', 'f_item_name', 'f_name']);
 			}
@@ -6996,32 +8918,38 @@ function Events26() { // app_builder.catalogs.sys_items.sys_fields
 					}
 				}
 				else if (field.field_name === 'f_calc_item') {
-					item.f_object.value = null;
-					item.f_object_field.value = null;
-					item.f_object_field1.value = null;
-					item.f_object_field2.value = null;
-					item.f_lookup_values.value = null;
-					item.f_master_field.value = null;
-					item.f_lookup_values.value = null;
-					item.f_calc_field.value = null;
-					item.f_calc_op.value = null;
-					item.f_calc_lookup_field.value = null;
 					if (field.value) {
-						let owner_id = item.owner.id.value;
-						if (item.owner.f_copy_of.value) {
-							owner_id = item.owner.f_copy_of.value;
+						item.f_empty_calc.read_only = true;
+						item.f_object.value = null;
+						item.f_object_field.value = null;
+						item.f_object_field1.value = null;
+						item.f_object_field2.value = null;
+						item.f_lookup_values.value = null;
+						item.f_master_field.value = null;
+						item.f_lookup_values.value = null;
+						item.f_calc_field.value = null;
+						item.f_calc_op.value = null;
+						item.f_calc_lookup_field.value = null;
+						if (field.value) {
+							let owner_id = item.owner.id.value;
+							if (item.owner.f_copy_of.value) {
+								owner_id = item.owner.f_copy_of.value;
+							}
+							let fields = task.sys_fields.copy({handlers: false});
+							fields.set_where({
+								owner_rec_id: item.f_calc_item.value,
+								f_object: owner_id,
+								f_master_field__isnull: true
+							});
+							fields.open()
+							if (fields.rec_count === 1) {
+								item.f_calc_lookup_field.value = fields.id.value;
+								item.f_calc_lookup_field.lookup_value = fields.f_field_name.value;
+							}
 						}
-						let fields = task.sys_fields.copy({handlers: false});
-						fields.set_where({
-							owner_rec_id: item.f_calc_item.value,
-							f_object: owner_id,
-							f_master_field__isnull: true
-						});
-						fields.open()
-						if (fields.rec_count === 1) {
-							item.f_calc_lookup_field.value = fields.id.value;
-							item.f_calc_lookup_field.lookup_value = fields.f_field_name.value;
-						}
+					}	else {
+						item.f_empty_calc.read_only = false;
+						item.f_calc_lookup_field.value = null;
 					}
 				}
 				else if (field.field_name === 'f_calc_field') {
@@ -7046,6 +8974,21 @@ function Events26() { // app_builder.catalogs.sys_items.sys_fields
 						item.f_data_type.value = task.consts.INTEGER;
 					}
 					item.f_alignment.value = task.consts.ALIGN_RIGHT;
+				}
+				else if (field.field_name === 'f_empty_calc') {
+					if (field.value) {
+						item.f_calc_lookup_field.value = null;
+						item.f_calc_lookup_field.read_only = true;
+						item.f_calc_item.read_only = true;
+						item.f_calc_field.read_only = true;
+						item.f_calc_op.read_only = true;
+					}	else {
+						item.f_calc_lookup_field.read_only = false;
+						item.f_calc_item.read_only = false;
+						item.f_calc_field.read_only = false;
+						item.f_calc_op.read_only = false;
+					}
+	
 				}
 				if (field === item.f_data_type || field === item.f_object || field === item.f_lookup_values) {
 						item.f_alignment.value = get_alignment(item);

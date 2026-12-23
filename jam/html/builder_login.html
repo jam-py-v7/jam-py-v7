@@ -4,27 +4,68 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ title }}</title>
-    <!-- Jam.py V7 standard Bootstrap 5 integration -->
-	<link rel="icon" href="jam/img/builder_logo.png" type="image/png">
-    <link href="jam/css/bs5/bootstrap.css" rel="stylesheet">
-    <link href="jam/css/bs5/bootstrap-icons.css" rel="stylesheet">
+    <!-- Jam.py V7 Bootstrap 6 Integration -->
+    <link rel="icon" href="jam/img/builder_logo.png" type="image/png">
+    <link href="jam/css/bs6/bootstrap.css" rel="stylesheet">
+    <link href="jam/css/bs6/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="jam/css/bs6/jam_bs6.css" rel="stylesheet">
+
+    <script type="importmap">
+        {
+            "imports": {
+                "bootstrap": "./jam/js/bs6/bootstrap.bundle.js"
+            }
+        }
+    </script>
+
+    <script>
+        const savedTheme = localStorage.getItem('builder-bs-theme') || 'dark';
+        document.documentElement.setAttribute('data-bs-theme', savedTheme);
+    </script>
     <style>
         :root {
-            --bg-dark-core: #0f141c;
-            --bg-dark-card: #171d26;
-            --border-dev: #2b3445;
-            --text-muted: #8b99a8;
-            --accent-glow: #38bdf8;
+            --login-bg-core-dark: #0f141c;
+            --login-card-dark: #171d26;
+            --login-border-dark: #2b3445;
+            --login-text-muted-dark: #8b99a8;
+
+            --login-bg-core-light: #f8fafc;
+            --login-card-light: #ffffff;
+            --login-border-light: #e2e8f0;
+            --login-text-muted-light: #64748b;
+        }
+
+        [data-bs-theme="dark"] {
+            --login-bg: var(--login-bg-core-dark);
+            --login-card-bg: var(--login-card-dark);
+            --login-border: var(--login-border-dark);
+            --login-text: #f8fafc;
+            --login-text-muted: var(--login-text-muted-dark);
+            --input-bg: #0b0f15;
+            --input-border: var(--login-border-dark);
+            --input-text: #f8fafc;
+        }
+
+        [data-bs-theme="light"] {
+            --login-bg: var(--login-bg-core-light);
+            --login-card-bg: var(--login-card-light);
+            --login-border: var(--login-border-light);
+            --login-text: #0f172a;
+            --login-text-muted: var(--login-text-muted-light);
+            --input-bg: #ffffff;
+            --input-border: var(--login-border-light);
+            --input-text: #0f172a;
         }
 
         body {
-            background-color: var(--bg-dark-core);
-            color: #f8fafc;
-            font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+            background-color: var(--login-bg);
+            color: var(--login-text);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         .dev-login-container {
@@ -34,67 +75,59 @@
         }
 
         .dev-card {
-            background-color: var(--bg-dark-card);
-            border: 1px solid var(--border-dev);
+            background-color: var(--login-card-bg);
+            border: 1px solid var(--login-border);
             border-radius: 12px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
-            transition: border-color 0.3s ease;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
         }
 
-        /* Highlight border structural error dynamic mapping from Python script */
         .error-modal-border {
             border: 1px solid #ef4444 !important;
-            box-shadow: 0 0 15px rgba(239, 68, 68, 0.15);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);
         }
 
         .logo-wrapper {
-            /* Safely use percentages in modern inline layouts */
             width: 100%;
             min-height: 70px;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(255, 255, 255, 0.02);
-            border-bottom: 1px solid var(--border-dev);
+            background: rgba(128, 128, 128, 0.04);
+            border-bottom: 1px solid var(--login-border);
             border-top-left-radius: 11px;
             border-top-right-radius: 11px;
-            color: var(--text-muted);
+            color: var(--login-text-muted);
             font-size: 0.85rem;
         }
 
-        .logo-placeholder-box {
-            border: 2px dashed #3a4659;
-            padding: 8px 24px;
-            border-radius: 6px;
-        }
-
         .form-control-dev {
-            background-color: #0b0f15 !important;
-            border: 1px solid var(--border-dev) !important;
-            color: #f8fafc !important;
+            background-color: var(--input-bg) !important;
+            border: 1px solid var(--input-border) !important;
+            color: var(--input-text) !important;
             font-size: 0.9rem;
             padding: 0.6rem 0.75rem;
         }
 
         .form-control-dev:focus {
-            border-color: var(--accent-glow) !important;
-            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.15) !important;
+            border-color: var(--bs-primary) !important;
+            box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.15) !important;
         }
 
         .input-group-text-dev {
-            background-color: #0b0f15 !important;
-            border: 1px solid var(--border-dev) !important;
-            color: var(--text-muted) !important;
+            background-color: var(--input-bg) !important;
+            border: 1px solid var(--input-border) !important;
+            color: var(--login-text-muted) !important;
             cursor: pointer;
             transition: color 0.2s;
         }
 
         .input-group-text-dev:hover {
-            color: #f8fafc !important;
+            color: var(--login-text) !important;
         }
 
         .dev-label {
-            color: var(--text-muted);
+            color: var(--login-text-muted);
             font-size: 0.8rem;
             text-transform: uppercase;
             letter-spacing: 0.05em;
@@ -119,7 +152,7 @@
         .terminal-alert {
             background-color: rgba(239, 68, 68, 0.1);
             border: 1px solid rgba(239, 68, 68, 0.2);
-            color: #fca5a5;
+            color: var(--bs-danger);
             font-size: 0.85rem;
             border-radius: 6px;
         }
@@ -127,21 +160,24 @@
 </head>
 <body>
 
+<div class="position-absolute top-0 end-0 p-3">
+    <button id="themeToggleBtn" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-2" type="button" title="Toggle theme">
+        <i class="bi" id="themeIcon"></i>
+        <span class="d-none d-sm-inline" id="themeText">Theme</span>
+    </button>
+</div>
+
 <div class="dev-login-container">
     <div class="card dev-card {{ error }}">
-        
+
         <!-- LOGO PLACEHOLDER SPACE -->
         <div class="logo-wrapper py-1">
-            <!-- Replace this internal block with your <img> tag when ready -->
-            <img src="jam/img/builder_logo.png" alt="Jam.py Logo" style="max-height: 150px; border-radius: 4px !important;">
-            <!-- <div class="logo-placeholder-box">
-                <i class="bi bi-braces-asterisk me-2"></i>[ JAM.PY LOGO PLACEHOLDER ]
-            </div>-->
+            <img src="jam/img/jam-builder-logo.png" alt="Jam.py Logo" style="max-height: 150px;">
         </div>
 
         <div class="card-body p-4">
             <div class="text-center mb-4">
-                <span class="badge bg-dark border border-secondary px-3 py-2 text-info mb-2">AUTH_REQUIRED</span>
+                <span class="badge bg-dark border border-secondary px-3 py-2 text-info mb-2">ADMIN LOGIN REQUIRED</span>
                 <p class="small text-secondary mb-0">{{ form_title }}</p>
             </div>
 
@@ -149,7 +185,7 @@
             <div class="alert terminal-alert d-flex align-items-center p-3 mb-4" role="alert">
                 <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
                 <div>
-                    <strong>CRITICAL_ERR:</strong> Invalid credentials.
+                    <strong>LOGIN ERROR:</strong> Invalid credentials!
                 </div>
             </div>
             {% endif %}
@@ -159,7 +195,7 @@
                     <label for="login" class="form-label dev-label">{{ login_text }}</label>
                     <input type="text" class="form-control form-control-dev" id="login" name="login" value="{{ login }}" required autofocus placeholder="username">
                 </div>
-                
+
                 <div class="mb-4">
                     <label for="password" class="form-label dev-label">{{ password_text }}</label>
                     <div class="input-group">
@@ -182,23 +218,47 @@
 </div>
 
 <!-- JS Dependencies -->
-<script src="jam/js/jquery.js"></script>
-<script src="jam/js/bs5/bootstrap.bundle.js"></script>
+<script src="jam/js/jquery-4.0.0.min.js"></script>
+<script type="module" src="jam/js/bs6/bootstrap.bundle.js"></script>
 <script>
-    // Modern Show/Hide Password functionality without cross-library dependency conflicts
     $(document).ready(function() {
+        // Password Show/Hide
         $('#togglePassword').on('click', function() {
             const passwordInput = $('#password');
             const icon = $('#toggleIcon');
-            
+
             if (passwordInput.attr('type') === 'password') {
                 passwordInput.attr('type', 'text');
-                icon.removeClass('bi bi-eye-fill').addClass('bi bi-eye-slash-fill');
+                icon.removeClass('bi-eye-fill').addClass('bi-eye-slash-fill');
             } else {
                 passwordInput.attr('type', 'password');
-                icon.removeClass('bi bi-eye-slash-fill').addClass('bi bi-eye-fill');
+                icon.removeClass('bi-eye-slash-fill').addClass('bi-eye-fill');
             }
         });
+
+        // Theme Toggle
+        /*function updateThemeIcon(theme) {
+            const icon = $('#themeIcon');
+            const text = $('#themeText');
+            if (theme === 'dark') {
+                icon.removeClass('bi-moon-fill').addClass('bi-sun-fill');
+                text.text('Light');
+            } else {
+                icon.removeClass('bi-sun-fill').addClass('bi-moon-fill');
+                text.text('Dark');
+            }
+        }
+
+        const currentTheme = document.documentElement.getAttribute('data-bs-theme') || 'dark';
+        updateThemeIcon(currentTheme);
+
+        $('#themeToggleBtn').on('click', function() {
+            const current = document.documentElement.getAttribute('data-bs-theme') || 'dark';
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-bs-theme', next);
+            localStorage.setItem('builder-login-bs-theme', next);
+            updateThemeIcon(next);
+        });*/
     });
 </script>
 </body>

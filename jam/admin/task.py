@@ -69,7 +69,8 @@ def create_fields(item, owner_id, item_dict):
                     calc_field =fields.f_calc_field.value,
                     calc_op =fields.f_calc_op.display_text,
                     textarea = fields.f_textarea.value,
-                    do_not_sanitize = fields.f_do_not_sanitize.value
+                    do_not_sanitize = fields.f_do_not_sanitize.value,
+                    empty_calculated = fields.f_empty_calc.value
                 )
 
 def create_filters(item, owner_id, item_dict):
@@ -91,6 +92,13 @@ def create_filters(item, owner_id, item_dict):
                     filters.f_help.value,
                     filters.f_placeholder.value,
                     filters.id.value,
+                    filters.f_lookup_filter_item.value,
+                    filters.f_lookup_filter_item1.value,
+                    filters.f_lookup_filter_field1.value,
+                    filters.f_lookup_filter_item2.value,
+                    filters.f_lookup_filter_field2.value,
+                    filters.f_joined_filter.value,
+                    filters.f_reverse_join.value
                 )
 
 def create_params(item, owner_id, item_dict):

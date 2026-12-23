@@ -32,13 +32,24 @@ def read_secret_key(task):
         cursor = con.cursor()
         cursor.execute('SELECT F_SECRET_KEY FROM SYS_PARAMS')
         rec = cursor.fetchall()
-        result = rec[0][0]
+        if rec and rec[0][0]:
+            result = rec[0][0]
     except:
         pass
     finally:
         con.close()
-    if result is None:
-        result = ''
+    if result is None or result == '':
+        # Generate a secure fallback secret key if not set in SYS_PARAMS
+        import os
+        result = os.urandom(32).hex()
+        try:
+            con = task.connect()
+            cursor = con.cursor()
+            cursor.execute('UPDATE SYS_PARAMS SET F_SECRET_KEY = ?', (result,))
+            con.commit()
+            con.close()
+        except:
+            pass
     return result
 
 def check_version(task):
@@ -100,7 +111,8 @@ def get_item_fields(item, fields, delta_fields=None):
     result = fields_info(fields)
     if delta_fields:
         for field in delta_fields:
-            if not field.f_master_field.value and not field.f_calc_item.value:
+            #empy calculated field upgrade
+            if not field.f_master_field.value and not field.f_calc_item.value and not field.f_empty_calc.value:
                 if field.change_log.record_status == consts.RECORD_INSERTED:
                     info = field_info(field)
                     if info:

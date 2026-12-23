@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+	<title>Jam.py V7 — Sign In</title>
+	<link href="jam/css/bs6/jam_bs6.css" rel="stylesheet">
+	<link href="jam/css/bs5/bootstrap-icons.css" rel="stylesheet">
+	<link href="css/project.css" rel="stylesheet">
+
+	<style>
+		:root {
+			--login-bg: #07090e;
+			--login-surface: #0e131f;
+			--login-surface-hover: #141b2c;
+			--login-border: rgba(255, 255, 255, 0.08);
+			--login-text: #f1f5f9;
+			--login-text-secondary: #94a3b8;
+			--login-text-muted: #64748b;
+			--login-primary: #3b82f6;
+			--login-primary-hover: #2563eb;
+			--login-primary-glow: rgba(59, 130, 246, 0.2);
+			--login-danger: #ef4444;
+		}
+
+		html, body {
+			min-height: 100%;
+			margin: 0;
+			background: var(--login-bg);
+			color: var(--login-text);
+			font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+		}
+
+		.admin-portal-login .login-page {
+			min-height: 100vh;
+			background: var(--login-bg);
+		}
+
+		/* Brand Panel */
+		.admin-portal-login .brand-panel {
+			position: relative;
+			min-height: 100vh;
+			background: linear-gradient(135deg, #090e18 0%, #06090e 100%);
+			border-right: 1px solid var(--login-border);
+		}
+
+		.admin-portal-login .brand-panel::before {
+			content: "";
+			position: absolute;
+			inset: 0;
+			background-image:
+				linear-gradient(to right, rgba(255,255,255,0.015) 1px, transparent 1px),
+				linear-gradient(to bottom, rgba(255,255,255,0.015) 1px, transparent 1px);
+			background-size: 32px 32px;
+			pointer-events: none;
+		}
+
+		.admin-portal-login .brand-logo-icon {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 40px;
+			height: 40px;
+			border-radius: 8px;
+			color: #ffffff;
+			background: rgba(59, 130, 246, 0.15);
+			border: 1px solid rgba(59, 130, 246, 0.3);
+		}
+
+		.admin-portal-login .brand-title {
+			font-size: clamp(2rem, 3.5vw, 3.2rem);
+			line-height: 1.1;
+			font-weight: 700;
+			letter-spacing: -0.03em;
+			color: #f8fafc;
+			margin-bottom: 1.25rem;
+		}
+
+		.admin-portal-login .brand-description {
+			color: var(--login-text-secondary);
+			font-size: 1.05rem;
+			line-height: 1.7;
+			max-width: 480px;
+		}
+
+		/* Login Panel */
+		.admin-portal-login .login-panel {
+			min-height: 100vh;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 40px 24px;
+		}
+
+		.admin-portal-login .login-wrapper {
+			width: 100%;
+			max-width: 420px;
+		}
+
+		.admin-portal-login .login-card {
+			padding: 40px;
+			background: var(--login-surface);
+			border: 1px solid var(--login-border);
+			border-radius: 16px;
+			box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+		}
+
+		.admin-portal-login .login-heading {
+			font-size: 1.65rem;
+			font-weight: 700;
+			letter-spacing: -0.02em;
+			margin-bottom: 0.5rem;
+			color: var(--login-text);
+		}
+
+		.admin-portal-login .login-subheading {
+			color: var(--login-text-secondary);
+			font-size: 0.92rem;
+			margin-bottom: 2rem;
+		}
+
+		/* Form Inputs (Bootstrap 6 compatibility) */
+		.admin-portal-login .form-floating {
+			position: relative;
+			margin-bottom: 1rem;
+		}
+
+		.admin-portal-login .form-floating > .form-control {
+			height: 58px;
+			padding: 1.1rem 1rem 0.35rem;
+			color: var(--login-text) !important;
+			background-color: rgba(255, 255, 255, 0.03) !important;
+			border: 1px solid var(--login-border) !important;
+			border-radius: 10px;
+			transition: all 0.2s ease;
+		}
+
+		.admin-portal-login .form-floating > .form-control:focus {
+			background-color: rgba(255, 255, 255, 0.06) !important;
+			border-color: var(--login-primary) !important;
+			box-shadow: 0 0 0 3px var(--login-primary-glow) !important;
+		}
+
+		.admin-portal-login .form-floating > label {
+			padding: 1.1rem 1rem;
+			color: var(--login-text-muted);
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			pointer-events: none;
+		}
+
+		.admin-portal-login .form-floating > .form-control:focus ~ label,
+		.admin-portal-login .form-floating > .form-control:not(:placeholder-shown) ~ label {
+			color: var(--login-primary);
+			transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
+		}
+
+		/* Password Toggle */
+		.admin-portal-login .password-toggle {
+			position: absolute;
+			top: 50%;
+			right: 12px;
+			transform: translateY(-50%);
+			width: 38px;
+			height: 38px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: var(--login-text-muted);
+			background: transparent;
+			border: 0;
+			border-radius: 8px;
+			z-index: 5;
+			transition: color 0.2s, background 0.2s;
+		}
+
+		.admin-portal-login .password-toggle:hover {
+			color: var(--login-text);
+			background: rgba(255, 255, 255, 0.06);
+		}
+
+		/* Checkbox & Options */
+		.admin-portal-login .login-options {
+			margin: 1.25rem 0 1.75rem;
+		}
+
+		.admin-portal-login .form-check-input {
+			width: 1.1rem;
+			height: 1.1rem;
+			background-color: rgba(255, 255, 255, 0.04);
+			border-color: var(--login-border);
+		}
+
+		.admin-portal-login .form-check-input:checked {
+			background-color: var(--login-primary);
+			border-color: var(--login-primary);
+		}
+
+		.admin-portal-login .form-check-label {
+			color: var(--login-text-secondary);
+			font-size: 0.88rem;
+			padding-left: 0.35rem;
+			cursor: pointer;
+		}
+
+		.admin-portal-login .forgot-password {
+			color: #60a5fa;
+			font-size: 0.88rem;
+			text-decoration: none;
+			font-weight: 500;
+		}
+
+		.admin-portal-login .forgot-password:hover {
+			color: #93c5fd;
+		}
+
+		/* Submit Button */
+		.admin-portal-login .login-button {
+			height: 50px;
+			color: #ffffff;
+			background: var(--login-primary);
+			border: 0;
+			border-radius: 10px;
+			font-weight: 600;
+			font-size: 0.95rem;
+			transition: background 0.2s, transform 0.1s;
+		}
+
+		.admin-portal-login .login-button:hover {
+			background: var(--login-primary-hover);
+		}
+
+		.admin-portal-login .login-button:active {
+			transform: scale(0.99);
+		}
+
+		/* Error Alert */
+		.admin-portal-login .login-error {
+			color: #fca5a5;
+			background: rgba(239, 68, 68, 0.1);
+			border: 1px solid rgba(239, 68, 68, 0.2);
+			border-radius: 10px;
+			font-size: 0.9rem;
+		}
+
+		/* Footer */
+		.admin-portal-login .login-footer {
+			margin-top: 2rem;
+			color: var(--login-text-muted);
+			font-size: 0.8rem;
+		}
+	</style>
+</head>
+
+<body class="admin-portal-login">
+	<div class="container-fluid p-0 login-page">
+		<div class="row g-0 min-vh-100">
+			<!-- Brand Info Column -->
+			<div class="col-lg-6 d-none d-lg-flex brand-panel p-5 flex-column justify-content-between">
+				<div>
+					<div class="d-flex align-items-center gap-2 text-white fw-bold tracking-wider text-uppercase fs-sm">
+						<span class="brand-logo-icon">
+							<i class="bi bi-shield-lock-fill fs-5"></i>
+						</span>
+						<span>Jam.py V7 Engine</span>
+					</div>
+				</div>
+				<div class="my-auto py-5">
+					<div class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2 rounded-pill mb-4 fs-xs fw-semibold text-uppercase tracking-wider">
+						Enterprise Framework
+					</div>
+					<h1 class="brand-title">
+						Secure administrative access.
+					</h1>
+					<p class="brand-description mb-4">
+						Manage platform records, execute administrative procedures, and monitor system diagnostics in a unified environment.
+					</p>
+					<div class="d-flex flex-wrap gap-3 text-secondary fs-sm">
+						<div class="d-flex align-items-center gap-2">
+							<i class="bi bi-check-circle-fill text-primary"></i>
+							<span>Encrypted Sessions</span>
+						</div>
+						<div class="d-flex align-items-center gap-2">
+							<i class="bi bi-check-circle-fill text-primary"></i>
+							<span>Role-Based Control</span>
+						</div>
+					</div>
+				</div>
+				<div class="text-secondary fs-xs">
+					Jam.py V7 Core &bull; Protected Workspace
+				</div>
+			</div>
+
+			<!-- Login Form Column -->
+			<div class="col-lg-6 login-panel">
+				<div class="login-wrapper">
+					<div class="login-card">
+						<div class="d-lg-none text-center mb-4">
+							<div class="brand-logo-icon mx-auto mb-2">
+								<i class="bi bi-shield-lock-fill fs-5"></i>
+							</div>
+							<div class="fs-xs text-uppercase text-secondary fw-bold">Jam.py V7</div>
+						</div>
+
+						<h2 class="login-heading">Welcome back</h2>
+						<p class="login-subheading">Enter your administrative credentials to continue.</p>
+
+						<div id="login-error-alert" class="alert login-error d-none mb-4 p-3" role="alert">
+							<div class="d-flex align-items-center gap-2">
+								<i class="bi bi-exclamation-triangle-fill fs-5"></i>
+								<span id="error-message-text">{{ error }}</span>
+							</div>
+						</div>
+
+						<form id="admin-login-form" method="POST" action="">
+							<div class="form-floating">
+								<input type="text" class="form-control" id="login" name="login" placeholder="Username" value="{{ login }}" required autocomplete="username">
+								<label for="login">
+									<i class="bi bi-person"></i>
+									Username
+								</label>
+							</div>
+
+							<div class="form-floating position-relative">
+								<input type="password" class="form-control pe-5" id="password" name="password" placeholder="Password" required autocomplete="current-password">
+								<label for="password">
+									<i class="bi bi-lock"></i>
+									Password
+								</label>
+								<button type="button" id="toggle-password-visibility" class="password-toggle" tabindex="-1" aria-label="Show password">
+									<i class="bi bi-eye" id="toggle-icon"></i>
+								</button>
+							</div>
+
+							<div class="d-flex justify-content-between align-items-center login-options">
+								<div class="form-check d-flex align-items-center">
+									<input class="form-check-input" type="checkbox" id="rememberMe">
+									<label class="form-check-label" for="rememberMe">Remember me</label>
+								</div>
+								<a href="#" class="forgot-password">Forgot password?</a>
+							</div>
+
+							<button type="submit" class="btn login-button w-100 d-flex align-items-center justify-content-center gap-2">
+								<i class="bi bi-box-arrow-in-right"></i>
+								<span>Sign In</span>
+							</button>
+						</form>
+
+						<div class="login-footer text-center">
+							<div>&copy; 2026 Jam.py Framework. All access is logged and audited.</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script type="module" src="jam/js/bs6/bootstrap.bundle.js"></script>
+	<script src="jam/js/jquery.js"></script>
+	<script>
+		$(document).ready(function () {
+			$('#toggle-password-visibility').on('click', function () {
+				const passwordField = $('#password');
+				const icon = $('#toggle-icon');
+				const button = $(this);
+
+				if (passwordField.attr('type') === 'password') {
+					passwordField.attr('type', 'text');
+					icon.removeClass('bi-eye').addClass('bi-eye-slash');
+					button.attr('aria-label', 'Hide password');
+				} else {
+					passwordField.attr('type', 'password');
+					icon.removeClass('bi-eye-slash').addClass('bi-eye');
+					button.attr('aria-label', 'Show password');
+				}
+			});
+
+			const backendError = $('#error-message-text').text().trim();
+			if (backendError !== '') {
+				$('#login-error-alert').removeClass('d-none');
+			}
+
+			$('#login').on('keydown', function (event) {
+				if (event.key === 'Enter') {
+					$('#password').trigger('focus');
+				}
+			});
+		});
+	</script>
+</body>
+</html>

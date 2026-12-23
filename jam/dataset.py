@@ -12,11 +12,15 @@ FIELD_DEF = FIELD_ID, FIELD_NAME, FIELD_CAPTION, FIELD_DATA_TYPE, FIELD_SIZE, RE
     FIELD_READ_ONLY, FIELD_DEFAULT, FIELD_DEFAULT_VALUE, MASTER_FIELD, FIELD_ALIGNMENT, \
     FIELD_LOOKUP_VALUES, FIELD_MULTI_SELECT, FIELD_MULTI_SELECT_ALL, \
     FIELD_ENABLE_TYPEAHEAD, FIELD_HELP, FIELD_PLACEHOLDER, FIELD_INTERFACE, \
-    FIELD_IMAGE, FIELD_FILE, DB_FIELD_NAME, FIELD_CALC = range(27)
+    FIELD_IMAGE, FIELD_FILE, DB_FIELD_NAME, FIELD_CALC, FIELD_EMPTY_CALC = range(28)
 
 FILTER_DEF = FILTER_OBJ_NAME, FILTER_NAME, FILTER_FIELD_NAME, FILTER_TYPE, \
     FILTER_MULTI_SELECT, FILTER_DATA_TYPE, FILTER_VISIBLE, FILTER_HELP, \
-    FILTER_PLACEHOLDER, FILTER_ID = range(10)
+    FILTER_PLACEHOLDER, FILTER_ID, \
+    LOOKUP_FILTER_ITEM, LOOKUP_FILTER_FIELD, \
+    LOOKUP_FILTER_ITEM1, LOOKUP_FILTER_FIELD1, \
+    LOOKUP_FILTER_ITEM2, LOOKUP_FILTER_FIELD2, \
+    JOINED_FILTER, REVERSE_JOIN = range(18)
 
 class DatasetException(Exception):
     pass
@@ -78,8 +82,9 @@ class DBField(object):
         self.field_type = consts.FIELD_TYPE_NAMES[self.data_type]
         self.filter = None
         self.calculated = field_def[FIELD_CALC]
+        self.empty_calculated = field_def[FIELD_EMPTY_CALC]
         self.on_field_get_text_called = None
-        # ~ self.bind_index = None
+        self.bind_index = None
 
     def __setattr__(self, name, value):
         if name != 'owner' and self.owner and self.owner.task_locked():
@@ -96,7 +101,7 @@ class DBField(object):
 
     @property
     def data(self):
-        if self.row and self.bind_index >= 0:
+        if self.row and self.bind_index is not None and self.bind_index >= 0:
             result = self.row[self.bind_index]
             if self.data_type == consts.DATE:
                 if isinstance(result, str):
@@ -116,7 +121,7 @@ class DBField(object):
 
     @data.setter
     def data(self, value):
-        if self.row and (self.bind_index >= 0):
+        if self.row and self.bind_index is not None and self.bind_index >= 0:
             self.row[self.bind_index] = value
 
     @property
@@ -322,7 +327,7 @@ class DBField(object):
     @property
     def cur_data(self):
         if self.owner._is_delta:
-            if self.row and self.bind_index >= 0:
+            if self.row and self.bind_index is not None and self.bind_index >= 0:
                 result = None
                 self.owner.init_history()
                 cur_row = self.owner.change_log.record_info.cur_record
@@ -812,6 +817,8 @@ class ChangeLog(object):
         logs = changes['logs']
         for log in logs:
             record = log['record']
+            while len(record) < self.item._record_info_index:
+                record.append(None)
             record_info = RecInfo(self.item)
             record.append(record_info)
             record_info.record_status = log['record_status']
@@ -959,7 +966,8 @@ class AbstractDataSet(object):
             field_placeholder=None, lookup_field1=None, lookup_field2=None, db_field_name=None, field_mask=None,
             image_edit_width=None, image_edit_height=None, image_view_width=None, image_view_height=None,
             image_placeholder=None, image_camera=None, file_download_btn=None, file_open_btn=None, file_accept=None,
-            calc_item=None, calc_lookup_field=None, calc_field=None, calc_op=None, textarea=None, do_not_sanitize=None
+            calc_item=None, calc_lookup_field=None, calc_field=None, calc_op=None, textarea=None, do_not_sanitize=None,
+            empty_calculated=False
             ):
         if not db_field_name:
             db_field_name = field_name.upper()
@@ -996,6 +1004,7 @@ class AbstractDataSet(object):
         if calc_item:
             field_def[FIELD_CALC] = {'calc_item': calc_item, 'calc_lookup_field': calc_lookup_field,
                 'calc_field': calc_field, 'calc_op': calc_op}
+        field_def[FIELD_EMPTY_CALC] = empty_calculated
         field_def[DB_FIELD_NAME] = db_field_name
         self.field_defs.append(field_def)
         return field_def
@@ -1028,6 +1037,7 @@ class AbstractDataSet(object):
                     fd[FIELD_READ_ONLY] = True
                 fd[DB_FIELD_NAME] = ''
                 fd[FIELD_CALC] = bool(fd[FIELD_CALC])
+                fd[FIELD_EMPTY_CALC] = bool(fd[FIELD_EMPTY_CALC])
                 result.append(fd)
         return result
 
@@ -1040,7 +1050,11 @@ class AbstractDataSet(object):
         return result
 
     def add_filter_def(self, filter_name, filter_caption, field_name, filter_type,
-            multi_select_all, data_type, visible, filter_help, filter_placeholder, filter_ID):
+            multi_select_all, data_type, visible, filter_help, filter_placeholder, filter_ID,
+            lookup_filter_item=None, lookup_filter_field=None,
+            lookup_filter_item1=None, lookup_filter_field1=None,
+            lookup_filter_item2=None, lookup_filter_field2=None,
+            joined_filter=False, reverse_join=False):
         filter_def = [None for i in range(len(FILTER_DEF))]
         filter_def[FILTER_OBJ_NAME] = filter_name
         filter_def[FILTER_NAME] = filter_caption
@@ -1052,6 +1066,14 @@ class AbstractDataSet(object):
         filter_def[FILTER_HELP] = filter_help
         filter_def[FILTER_PLACEHOLDER] = filter_placeholder
         filter_def[FILTER_ID] = filter_ID
+        filter_def[LOOKUP_FILTER_ITEM] = lookup_filter_item
+        filter_def[LOOKUP_FILTER_FIELD] = lookup_filter_field
+        filter_def[LOOKUP_FILTER_ITEM1] = lookup_filter_item1
+        filter_def[LOOKUP_FILTER_FIELD1] = lookup_filter_field1
+        filter_def[LOOKUP_FILTER_ITEM2] = lookup_filter_item2
+        filter_def[LOOKUP_FILTER_FIELD2] = lookup_filter_field2
+        filter_def[JOINED_FILTER] = joined_filter
+        filter_def[REVERSE_JOIN] = reverse_join
         self.filter_defs.append(filter_def)
         return filter_def
 
@@ -1357,7 +1379,7 @@ class AbstractDataSet(object):
             field.lookup_index = None
         j = 0
         for field in self.fields:
-            if not field.master_field and not field.calculated:
+            if not field.master_field and not field.calculated and not field.empty_calculated:
                 field.bind_index = j
                 j += 1
         for field in self.fields:
@@ -1366,7 +1388,7 @@ class AbstractDataSet(object):
         self._record_lookup_index = j
         if expanded:
             for field in self.fields:
-                if field.calculated:
+                if field.calculated or field.empty_calculated:
                     field.bind_index = j;
                     j += 1;
             for field in self.fields:
@@ -1393,12 +1415,19 @@ class AbstractDataSet(object):
                 raise RuntimeError('%s: set_where method argument error %s' % (self.item_name, field_arg))
             field = self._field_by_name(field_name)
             if not field:
-                if type(value) == list and type(value[0]) == list:
+                # 'orop' key: OR group. A dict {field__op: value, ...} and the
+                # legacy list of pairs [['field__op', value], ...] both produce
+                # one group [[filter, filter, ...]], so the conditions are OR-ed
+                # together. A dict must not become one group per key.
+                if type(value) == dict:
+                    result.append(self.get_where_list(value))
+                    continue
+                if type(value) == list and value and type(value[0]) == list:
                     array = []
                     for v in value:
                         d = {}
                         d[v[0]] = v[1]
-                        array.append(self.get_where_list(d))
+                        array += self.get_where_list(d)
                     result.append(array)
                     continue
                 raise RuntimeError('%s: set_where method argument error %s: ' % (self.item_name, field_arg))
@@ -1548,7 +1577,11 @@ class AbstractDataSet(object):
         if error_mes:
             raise RuntimeError(error_mes)
         else:
-            self._dataset = rows
+            self._dataset = []
+            for row in rows:
+                while len(row) < self._record_info_index:
+                    row.append(None)
+                self._dataset.append(row)
             self.change_log = ChangeLog(self)
 
     def close(self):
@@ -1860,7 +1893,7 @@ class MasterDataSet(AbstractDataSet):
                 if copy.rec_count:
                     cur_row = []
                     for f in copy.fields:
-                        if not f.master_field and not f.calculated:
+                        if not f.master_field and not f.calculated and not f.empty_calculated:
                             cur_row.append(f.data)
                     self.change_log.record_info.cur_record = cur_row
     def init_delta_details(self, client_changes):

@@ -73,7 +73,8 @@ class PostgresDB(AbstractDB):
                 field_type = 'SERIAL PRIMARY KEY'
             else:
                 field_type = self.FIELD_TYPES[field.data_type]
-            line = '"%s" %s' % (field.field_name, field_type)
+            col_name = self.identifier_case(field.field_name)
+            line = '"%s" %s' % (col_name, field_type)
             if not default_text is None:
                 line += ' DEFAULT %s' % default_text
             lines.append(line)
@@ -91,13 +92,13 @@ class PostgresDB(AbstractDB):
     def add_field(self, table_name, field):
         default_text = self.default_text(field)
         line = 'ALTER TABLE "%s" ADD COLUMN "%s" %s' % \
-            (table_name, field.field_name, self.FIELD_TYPES[field.data_type])
+            (table_name, self.identifier_case(field.field_name), self.FIELD_TYPES[field.data_type])
         if not default_text is None:
             line += ' DEFAULT %s' % default_text
         return line
 
     def del_field(self, table_name, field):
-        return 'ALTER TABLE "%s" DROP COLUMN "%s"' % (table_name, field.field_name)
+        return 'ALTER TABLE "%s" DROP COLUMN "%s"' % (table_name, self.identifier_case(field.field_name))
 
     def change_field(self, table_name, old_field, new_field):
         result = []
@@ -105,20 +106,20 @@ class PostgresDB(AbstractDB):
         field_info = self.get_field_info(old_field.field_name, table_name)
         if old_field.field_name != new_field.field_name:
             result.append('ALTER TABLE "%s" RENAME COLUMN  "%s" TO "%s"' % \
-                (table_name, old_field.field_name, new_field.field_name))
+                (table_name, self.identifier_case(old_field.field_name), self.identifier_case(new_field.field_name)))
         if old_field.size != new_field.size:
             if field_info['data_type'].upper() in ['CHARACTER VARYING', 'VARCHAR', 'CHARACTER', 'CHAR'] and \
                 field_info['size'] < new_field.size:
                 line = 'ALTER TABLE "%s" ALTER COLUMN "%s" TYPE %s(%d) ' % \
-                    (table_name, new_field.field_name, field_info['data_type'], new_field.size)
+                    (table_name, self.identifier_case(new_field.field_name), field_info['data_type'], new_field.size)
                 result.append(line)
         if old_field.default_value != new_field.default_value:
             if not default_text is None:
                 line = 'ALTER TABLE "%s" ALTER "%s" SET DEFAULT %s' % \
-                    (table_name, new_field.field_name, default_text)
+                    (table_name, self.identifier_case(new_field.field_name), default_text)
             else:
                 line = 'ALTER TABLE "%s" ALTER "%s" DROP DEFAULT' % \
-                    (table_name, new_field.field_name)
+                    (table_name, self.identifier_case(new_field.field_name))
             result.append(line)
         return result
 
@@ -142,7 +143,7 @@ class PostgresDB(AbstractDB):
         return 'ALTER TABLE "%s" DROP CONSTRAINT "%s"' % (table_name, index_name)
 
     def insert_query(self, pk_field):
-        return 'INSERT INTO "%s" (%s) VALUES (%s) RETURNING ' + pk_field.db_field_name
+        return 'INSERT INTO "%s" (%s) VALUES (%s) RETURNING ' + self.identifier_case(pk_field.db_field_name)
 
     def before_insert(self, cursor, pk_field):
         if pk_field and pk_field.owner.gen_name and not pk_field.data:

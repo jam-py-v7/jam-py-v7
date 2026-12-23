@@ -585,15 +585,27 @@ class AbstractDB(object):
         cur_field = field
         if field.master_field:
             cur_field = field.master_field
+
         if not joins.get(alias):
             primary_key_field_name = field.lookup_item._primary_key_db_field_name
-            result.append('%s ON %s."%s" = %s."%s"' % (
-                self.LEFT_OUTER_JOIN % (field.lookup_item.table_name, self.lookup_table_alias(item, field)),
+
+            join_clause = '%s ON %s."%s" = %s."%s"' % (
+                self.LEFT_OUTER_JOIN % (field.lookup_item.table_name, alias),
                 self.table_alias(item),
                 cur_field.db_field_name,
-                self.lookup_table_alias(item, field),
+                alias,
                 primary_key_field_name
-            ))
+            )
+
+            if getattr(self, 'db_type', None) == 10:
+                # Microsoft Access requires nested JOIN expressions.
+                if result:
+                    result[0] = '(%s %s)' % (result[0], join_clause)
+                else:
+                    result.append(join_clause)
+            else:
+                result.append(join_clause)
+
             joins[alias] = True
 
     def add_join1(self, result, joins, item, field):

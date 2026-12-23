@@ -75,8 +75,8 @@ class Consts(object):
         'D_FMT': '%Y-%m-%d',
         'D_T_FMT': '%Y-%m-%d %H:%M:%S'
     }
-    SQLITE, FIREBIRD, POSTGRESQL, MYSQL, ORACLE, MSSQL, DATABRICKS, DUCKDB, SQLCIPHER = range(1, 10)
-    DB_TYPE = ('Sqlite', 'FireBird', 'PostgreSQL', 'MySQL', 'Oracle', 'MSSQL', 'Databricks', 'Duckdb', 'SqlCipher')
+    SQLITE, FIREBIRD, POSTGRESQL, MYSQL, ORACLE, MSSQL, DATABRICKS, DUCKDB, SQLCIPHER, ACCESS, = range(1, 11)
+    DB_TYPE = ('Sqlite', 'FireBird', 'PostgreSQL', 'MySQL', 'Oracle', 'MSSQL', 'Databricks', 'Duckdb', 'SqlCipher', 'MsAccess')
     THEMES = ('Bootstrap', 'Cerulean', 'Quartz', 'Flatly', 'Journal',
         'Darkly', 'United', 'Cosmo', 'Materia', 'Morph', 'Zephyr', 'Lumen', 'Litera', 'Vapor','Sandstone', 'Cyborg','Slate', 'Solar', 'Superhero', 'Yeti', 'JamPy')
     THEME_FILE = ('', 'bootstrap.css', 'bootstrap-cerulean.css', 'bootstrap-quartz.css', 'bootstrap-flatly.css',

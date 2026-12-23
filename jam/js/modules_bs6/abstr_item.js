@@ -413,8 +413,8 @@ class AbsrtactItem {
             item_class;
         if (options.form_header) {
             form_header = $(
-                '<div class="form-header">' +
-                    '<div class="form-header-title"></div>' +
+                '<div class="dialog-header form-header" autofocus>' +
+                    '<div class="form-header-title dialog-title"></div>' +
                     '<div class="form-header-refresh-btn"></div>' +
                     '<div class="form-header-history-btn"></div>' +
                     '<div class="form-header-search-btn" style="display: none"></div>' +
@@ -693,18 +693,18 @@ class AbsrtactItem {
 			
 			//new code for virtual tables search
 			else if (self.virtual_table) {
-				//let db_table = '.dbtable.' + self.item_name;
 				const filter_input = $input.val().toLowerCase();
 				var column_name = field.field_name,
-					$current_view = $('.' + self.item_name + '-view'),
-					$th_target = $current_view.find(".outer-table thead th[data-field_name='" + column_name + "']"),
-					target_index = $th_target.parent().children("th").index($th_target);
+					$th_target = $input.closest('th'),
+					target_index = $th_target.parent().children("th").index($th_target),
+					$outer_table = $th_target.closest('.outer-table'),
+					$inner_table = $outer_table.length ? $outer_table.find('.inner-table') : $('.' + self.item_name + '-view').find('.inner-table');
 
-				if (target_index !== -1) {
-					$current_view.find('.inner-table tr.inner').each(function() {
+				if (target_index !== -1 && $inner_table.length) {
+					$inner_table.find('tr.inner').each(function() {
 						var cell = $(this).find("> td").eq(target_index);
 						var cell_text = cell.text().toLowerCase();
-						
+
 						$(this).toggle(cell_text.indexOf(filter_input) > -1);
 					});
 				} else {

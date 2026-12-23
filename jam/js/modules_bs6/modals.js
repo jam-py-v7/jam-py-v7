@@ -5,14 +5,24 @@ const z_index_base = 999,
     z_index_inc = 2;
 
 class ModalForm {
-    constructor(modal_forms, $form_content, options, item, form_type) {
+    /*constructor(modal_forms, $form_content, options, item, form_type) {
         this.modal_forms = modal_forms;
         this.$form_content = $form_content;
         this.item = item;
         this.form_type = form_type;
         this.options = options;
         this.create_form();
-    }
+    }*/
+	constructor(modal_forms, $form_content, options, item, form_type) {
+		this.modal_forms = modal_forms;
+		this.$form_content = $form_content;
+		this.item = item;
+		this.form_type = form_type;
+		this.options = options;
+		this._hasDragged = false;
+		this._cleanupDrag = null;
+		this.create_form();
+	}
 
     add_to_dom() {
 		this.$active_element = $(':focus');
@@ -172,7 +182,7 @@ class ModalForm {
         });
 
         // Draggable dialog header logic
-        let header = this.$modal.find('.form-header').get(0);
+        /*let header = this.$modal.find('.form-header').get(0);
         let dragHandle = this.$modal.find('.form-header').get(0);
 
         if (header && dragHandle) {
@@ -218,7 +228,69 @@ class ModalForm {
                     dragHandle.style.cursor = "grab";
                 }
             });
-        }
+        }*/
+		// In create_modal() (or inside shown.bs.dialog after _process_event):
+		const modal = this.$modal.get(0);
+		const dragHandle = modal.querySelector('.form-header');
+
+		if (dragHandle) {
+			let isDragging = false;
+			let origin = { x: 0, y: 0 };
+			let startRect = { left: 0, top: 0 };
+
+			dragHandle.style.cursor = 'grab';
+			dragHandle.style.userSelect = 'none';
+
+			const onMouseDown = (e) => {
+				if (e.button !== 0 || e.target.closest('button, a, input, select, textarea')) return;
+				isDragging = true;
+				self._hasDragged = true;
+				e.preventDefault();
+
+				const rect = modal.getBoundingClientRect();
+				startRect = { left: rect.left, top: rect.top };
+				origin = { x: e.clientX, y: e.clientY };
+
+				modal.style.position = 'fixed';
+				modal.style.inset = 'auto';
+				modal.style.margin = '0';
+				modal.style.transform = 'none';
+				modal.style.left = `${startRect.left}px`;
+				modal.style.top = `${startRect.top}px`;
+
+				dragHandle.style.cursor = 'grabbing';
+			};
+
+			const onMouseMove = (e) => {
+				if (!isDragging) return;
+				const dx = e.clientX - origin.x;
+				const dy = e.clientY - origin.y;
+				const maxX = Math.max(0, window.innerWidth - modal.offsetWidth);
+				const maxY = Math.max(0, window.innerHeight - modal.offsetHeight);
+
+				const nextLeft = Math.min(Math.max(0, startRect.left + dx), maxX);
+				const nextTop = Math.min(Math.max(0, startRect.top + dy), maxY);
+
+				modal.style.left = `${nextLeft}px`;
+				modal.style.top = `${nextTop}px`;
+			};
+
+			const onMouseUp = () => {
+				if (!isDragging) return;
+				isDragging = false;
+				dragHandle.style.cursor = 'grab';
+			};
+
+			dragHandle.addEventListener('mousedown', onMouseDown);
+			document.addEventListener('mousemove', onMouseMove);
+			document.addEventListener('mouseup', onMouseUp);
+
+			this._cleanupDrag = () => {
+				dragHandle.removeEventListener('mousedown', onMouseDown);
+				document.removeEventListener('mousemove', onMouseMove);
+				document.removeEventListener('mouseup', onMouseUp);
+			};
+		}
     }
 
     create_form() {
@@ -232,18 +304,25 @@ class ModalForm {
     }
 
     close_form() {
-        // Safely hide and dispose of BS6 Dialog instance
-        if (this.form_object) {
+        /*if (this.form_object) {
             try {
                 this.form_object.hide();
             } catch (e) {}
         }
-        
-        // Remove key listeners bound to modal DOM
-        this.$modal.off('.modalform');
-        
-        // Unregister from modal stack and destroy DOM element
-        this.modal_forms.destroy_modal_form(this);
+        this.$modal.off('.modalform');        
+        this.modal_forms.destroy_modal_form(this);*/
+		this._cleanupDrag?.();
+		this._cleanupDrag = null;
+		this._hasDragged = false;
+
+		if (this.form_object) {
+			try {
+				this.form_object.hide();
+			} catch (e) {}
+		}
+
+		this.$modal.off('.modalform');
+		this.modal_forms.destroy_modal_form(this);
     }
 
     layout() {
@@ -314,6 +393,9 @@ class ModalForms {
             }
             modal_form.form_object.hide();
             modal_form.$modal.remove();
+			modal_form._cleanupDrag?.();
+			modal_form._cleanupDrag = null;
+			modal_form._hasDragged = false;
             
             if (modal_form.$active_element && modal_form.$active_element.length && document.body.contains(modal_form.$active_element.get(0))) {
                 modal_form.$active_element.focus();

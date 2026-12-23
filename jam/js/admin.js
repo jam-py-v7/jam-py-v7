@@ -508,7 +508,7 @@ function Events0() { // app_builder
 			return
 		}
 		item.paginate = false;
-		if (item.view_form.hasClass('dialog-form')) {
+		if (item.view_form.hasClass('dialog-form') || item.view_form.hasClass('dialog') || item.view_form.closest('dialog, .modal').length > 0) {
 			item.table_options.multiselect = false;
 			item.view_form.find("#select-btn").on('click.task', function() {item.set_lookup_field_value();});
 			item.view_options.width = 1170;

@@ -1136,21 +1136,24 @@ p.search {
     margin-bottom: 2px;
     padding: 0.75rem 1rem !important;
 }
-#builder-command-palette-modal .list-group-item.active,
+
 #builder-command-palette-modal .list-group-item:hover {
-    background-color: var(--bs-primary) !important;
-    color: #ffffff !important;
+    background-color: var(--bs-primary-bg) !important;
+    color: white !important;
 }
+
 #builder-command-palette-modal .list-group-item.active *,
 #builder-command-palette-modal .list-group-item:hover * {
     color: var(--bs-nav-pills-link-active-bg) !important;
 }
+
 #builder-command-palette-modal .list-group-item.active .badge,
 #builder-command-palette-modal .list-group-item:hover .badge {
     background-color: rgba(255, 255, 255, 0.2) !important;
-    color: #ffffff !important;
-    border-color: rgba(255, 255, 255, 0.4) !important;
+    color: white !important;
+    border-color: rgba(17, 140, 217, 0.4) !important;
 }
+
 [data-bs-theme="light"] #builder-command-palette-modal .badge.text-bg-light {
     background-color: #f8f9fa !important;
     color: #212529 !important;

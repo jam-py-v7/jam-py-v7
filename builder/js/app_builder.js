@@ -508,7 +508,8 @@ function Events1() { // app_builder
 			return
 		}
 		item.paginate = false;
-		if (item.view_form.hasClass('dialog-form')) {
+		//if (item.view_form.hasClass('dialog-form')) {
+		if (item.view_form.hasClass('dialog-form') || item.view_form.hasClass('dialog') || item.view_form.closest('dialog, .modal').length > 0) {
 			item.table_options.multiselect = false;
 			item.view_form.find("#select-btn").on('click.task', function() {item.set_lookup_field_value();});
 			item.view_options.width = 1170;
@@ -1280,19 +1281,18 @@ function Events1() { // app_builder
 				.on('click.builderPaletteClose', function (e) {
 					e.preventDefault();
 					e.stopPropagation();
-					/*if (modalEl.close) {
+					if (modalEl.close) {
 						modalEl.close();
 					} else {
 						modalEl.removeAttribute('open');
-					}*/
-					console.log('pass');
+					}
 				});
 	
 			$input.off('keydown.builderPaletteNav')
 				.on('keydown.builderPaletteNav', function (e) {
 					var $items = $('#builder-command-results .list-group-item-action');
 	
-					/*if (!$items.length) {
+					if (!$items.length) {
 						if (e.key === 'Escape') {
 							e.preventDefault();
 							if (modalEl.close) {
@@ -1302,7 +1302,7 @@ function Events1() { // app_builder
 							}
 						}
 						return;
-					}*/
+					}
 	
 					if (e.key === 'ArrowDown') {
 						e.preventDefault();
@@ -2641,6 +2641,14 @@ function Events2() { // sys_roles
 			item.owner.sys_field_privileges.open({open_empty: true});
 		}
 	}
+	
+	function on_field_get_html(field) {
+		if (field.field_name === 'f_name') {
+			if (field.value.length > 0) {
+				return '<span class="chip theme-secondary active">' + field.display_text + '</span>';
+			}
+		}
+	}
 	this.on_view_form_created = on_view_form_created;
 	this.field_priv_clicked = field_priv_clicked;
 	this.select_all_clicked = select_all_clicked;
@@ -2650,6 +2658,7 @@ function Events2() { // sys_roles
 	this.on_after_scroll = on_after_scroll;
 	this.on_after_apply = on_after_apply;
 	this.update_fields = update_fields;
+	this.on_field_get_html = on_field_get_html;
 }
 
 task.events.events2 = new Events2();
@@ -4543,6 +4552,18 @@ function Events3() { // sys_items
 				return '<i class="bi bi-toggle-on"></i>';
 			}   else {
 				 return '<i class="bi bi-toggle-off"></i>';
+			}
+		}
+	
+		if (field.field_name === 'f_name') {
+			if (field.value) {
+				return '<span class="chip theme-primary active">' + field.display_text + '</span>';
+			}
+		}
+	
+		if (field.field_name === 'f_table_name') {
+			if (field.value) {
+				return '<span class="chip theme-secondary active">' + field.display_text + '</span>';
 			}
 		}
 	}
@@ -7974,13 +7995,13 @@ function Events23() { // app_builder.details.sys_filters
 		});
 	}
 	
-	function on_view_form_shown(item) {
+	//function on_view_form_shown(item) {
 	//	var btn_width = 0
 	//	item.view_form.find('.btn').each(function() {
 	//		btn_width += $(this).outerWidth();
 	//	})
 	//	item.view_form.find('#up-btn').css('margin-left', (item.view_form.find('.dialog-footer').innerWidth() - btn_width) / 2 );
-	}
+	//}
 	
 	function on_edit_form_created(item) {
 		//item.edit_options.width = 750;
@@ -8012,6 +8033,7 @@ function Events23() { // app_builder.details.sys_filters
 	
 	function on_field_changed(field, lookup_item) {
 		var fields,
+			items,
 			item = field.owner;
 	
 		if (field.field_name === 'f_field') {
@@ -8029,15 +8051,14 @@ function Events23() { // app_builder.details.sys_filters
 				fields.set_where({id: item.f_field.value});
 				fields.open();
 	
-				//autofill if reverse join is false
-				if (!item.f_reverse_join.value) {
-					const items = task.sys_items.copy();
-					items.set_where({id: fields.owner_rec_id.value});
-					items.open();
+				items = item.task.sys_items.copy();
+				items.set_where({id: fields.owner_rec_id.value});
+				items.open();
 	
-					item.f_lookup_filter_item.value = items.id.value;
-					item.f_lookup_filter_item.lookup_value = items.f_item_name.value;
-				}
+				item.f_lookup_filter_item.value = fields.owner_rec_id.value;
+				item.f_lookup_filter_item.lookup_value = items.f_name.display_text;
+	
+	
 	
 				item.f_lookup_filter_item.read_only = false;
 				item.f_lookup_filter_item.required = true;
@@ -8075,6 +8096,13 @@ function Events23() { // app_builder.details.sys_filters
 				item.f_lookup_filter_field3.read_only = true;
 				item.f_lookup_filter_field3.value = null;
 			}
+		}
+	
+		if (field.field_name === 'f_lookup_filter_item') {
+			if (!field.value) {
+				item.f_lookup_filter_item1.value = item.f_lookup_filter_item2 = item.f_lookup_filter_item3.value = item.f_lookup_filter_field1.value = item.f_lookup_filter_field2.value = item.f_lookup_filter_field3.value = null;
+			}
+	
 		}
 	//	update_multi_select_all(item);
 	}
@@ -8140,55 +8168,15 @@ function Events23() { // app_builder.details.sys_filters
 		item.apply();
 	}
 	
-	function on_edit_form_shown(item) {
-		if (!item.is_new()) {
-			if (item.f_joined_filter.value) {
-				item.f_lookup_filter_item.required = true;
-				item.f_lookup_filter_item.read_only = false;
-				item.f_reverse_join.read_only = false;
-	
-				item.f_lookup_filter_item1.read_only = false;
-				item.f_lookup_filter_field1.read_only = false;
-				item.f_lookup_filter_item1.required = true;
-				item.f_lookup_filter_field1.required = true;
-	
-				item.f_lookup_filter_item2.read_only = false;
-				item.f_lookup_filter_field2.read_only = false;
-				item.f_lookup_filter_item3.read_only = false;
-				item.f_lookup_filter_field3.read_only = false;
-			}   else {
-				item.f_lookup_filter_item.required = false;
-				item.f_lookup_filter_item.read_only = true;
-				item.f_reverse_join.read_only = true;
-	
-				item.f_lookup_filter_item1.read_only = true;
-				item.f_lookup_filter_field1.read_only = true;
-				item.f_lookup_filter_item1.required = false;
-				item.f_lookup_filter_field1.required = false;
-	
-				item.f_lookup_filter_item2.read_only = true;
-				item.f_lookup_filter_field2.read_only = true;
-				item.f_lookup_filter_item3.read_only = true;
-				item.f_lookup_filter_field3.read_only = true;
+	function on_field_validate(field) {
+		var item = field.owner;
+		if (item.f_joined_filter.value) {
+			if (['f_lookup_filter_item', 'f_lookup_filter_item1', 'f_lookup_filter_field1'].includes(field.field_name) && field.data === null) {
+				return field.field_caption + ': ' + task.language.value_required;
 			}
-		}   else {
-			item.f_lookup_filter_item.required = false;
-			item.f_lookup_filter_item.read_only = true;
-			item.f_reverse_join.read_only = true;
-	
-			item.f_lookup_filter_item1.read_only = true;
-			item.f_lookup_filter_field1.read_only = true;
-			item.f_lookup_filter_item1.required = false;
-			item.f_lookup_filter_field1.required = false;
-	
-			item.f_lookup_filter_item2.read_only = true;
-			item.f_lookup_filter_field2.read_only = true;
-			item.f_lookup_filter_item3.read_only = true;
-			item.f_lookup_filter_field3.read_only = true;
 		}
 	}
 	this.on_view_form_created = on_view_form_created;
-	this.on_view_form_shown = on_view_form_shown;
 	this.on_edit_form_created = on_edit_form_created;
 	this.update_multi_select_all = update_multi_select_all;
 	this.on_after_append = on_after_append;
@@ -8196,7 +8184,7 @@ function Events23() { // app_builder.details.sys_filters
 	this.on_field_changed = on_field_changed;
 	this.on_field_select_value = on_field_select_value;
 	this.on_view_form_close_query = on_view_form_close_query;
-	this.on_edit_form_shown = on_edit_form_shown;
+	this.on_field_validate = on_field_validate;
 }
 
 task.events.events23 = new Events23();
@@ -8320,6 +8308,14 @@ function Events24() { // app_builder.details.sys_privileges
 			item.sys_field_privileges.open({open_empty: true});
 		}
 	}
+	
+	function on_field_get_html(field) {
+		if (field.field_name === 'owner_rec_id') {
+			if (field.value) {
+				return '<span class="chip theme-secondary active">' + field.display_text + '</span>';
+			}
+		}
+	}
 	this.init_view_table = init_view_table;
 	this.on_view_form_created = on_view_form_created;
 	this.select_all_clicked = select_all_clicked;
@@ -8328,6 +8324,7 @@ function Events24() { // app_builder.details.sys_privileges
 	this.on_view_form_closed = on_view_form_closed;
 	this.on_after_scroll = on_after_scroll;
 	this.update_fields = update_fields;
+	this.on_field_get_html = on_field_get_html;
 }
 
 task.events.events24 = new Events24();
@@ -9249,6 +9246,28 @@ function Events26() { // app_builder.catalogs.sys_items.sys_fields
 			item.apply_record();
 		}
 	}
+	
+	function on_field_get_html(field) {
+		if (field.field_type === 'boolean') {
+			if (field.value) {
+				return '<i class="bi bi-toggle-on"></i>';
+			}   else {
+				 return '<i class="bi bi-toggle-off"></i>';
+			}
+		}
+	
+		if (field.field_name === 'f_name') {
+			if (field.value) {
+				return '<span class="chip theme-primary active">' + field.display_text + '</span>';
+			}
+		}
+	
+		if (field.field_name === 'f_db_field_name') {
+			if (field.value.length > 0) {
+				return '<span class="chip theme-secondary active">' + field.display_text + '</span>';
+			}
+		}
+	}
 	this.on_edit_form_created = on_edit_form_created;
 	this.update_iterface_tab = update_iterface_tab;
 	this.on_edit_form_shown = on_edit_form_shown;
@@ -9269,6 +9288,7 @@ function Events26() { // app_builder.catalogs.sys_items.sys_fields
 	this.on_before_post = on_before_post;
 	this.on_field_get_text = on_field_get_text;
 	this.on_edit_form_keydown = on_edit_form_keydown;
+	this.on_field_get_html = on_field_get_html;
 }
 
 task.events.events26 = new Events26();

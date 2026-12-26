@@ -523,18 +523,18 @@ def login_user(task, log, password, admin, ip=None, session_uuid=None):
                         'admin': u.f_admin.value
                     }
                     if ip or session_uuid:
-                        task.execute("UPDATE SYS_USERS SET F_IP='%s', F_UUID='%s' WHERE ID=%s" % (ip, session_uuid, u.id.value))
+                        task.execute("UPDATE SYS_USERS SET F_IP=?, F_UUID=? WHERE ID=?", (ip, session_uuid, u.id.value))
                     break
     return user_info
 
 def user_valid_ip(task, user_id, ip):
-    res = task.select("SELECT F_IP FROM SYS_USERS WHERE ID=%s" % user_id)
+    res = task.select("SELECT F_IP FROM SYS_USERS WHERE ID=?", (user_id,))
     if res and res[0][0] == ip:
         return True
     return False
 
 def user_valid_uuid(task, user_id, session_uuid):
-    res = task.select("SELECT F_UUID FROM SYS_USERS WHERE ID=%s" % user_id)
+    res = task.select("SELECT F_UUID FROM SYS_USERS WHERE ID=?", (user_id,))
     if res and res[0][0] == session_uuid:
         return True
     return False

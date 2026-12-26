@@ -114,7 +114,8 @@ class SQLiteDB(AbstractDB):
 
     def get_table_info(self, connection, table_name, db_name):
         cursor = connection.cursor()
-        cursor.execute("PRAGMA table_info('%s')" % table_name)
+        safe_table_name = table_name.replace("'", "''")
+        cursor.execute("PRAGMA table_info('%s')" % safe_table_name)
         result = cursor.fetchall()
         fields = []
         for r in result:

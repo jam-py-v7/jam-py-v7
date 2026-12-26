@@ -315,7 +315,9 @@
 							</div>
 						</div>
 
-						<form id="admin-login-form" method="POST" action="">
+						<!-- <form id="admin-login-form" method="POST" action=""> -->
+						<form id="jam-login-form" action="" method="POST" autocomplete="off" onsubmit="document.cookie='csrf_token=1';">
+							<input type="hidden" name="csrf_token" value="1">
 							<div class="form-floating">
 								<input type="text" class="form-control" id="login" name="login" placeholder="Username" value="{{ login }}" required autocomplete="username">
 								<label for="login">
@@ -360,6 +362,11 @@
 
 	<script type="module" src="jam/js/bs6/bootstrap.bundle.js"></script>
 	<script src="jam/js/jquery-4.0.0.min.js"></script>
+	<script>
+        $('form').on('submit', function() {
+            this.insertAdjacentHTML('beforeend', '<input type="hidden" name="csrf_token" value="1">');
+        });
+    </script>
 	<script>
 		$(document).ready(function () {
 			$('#login').focus();
@@ -409,7 +416,7 @@
 			});
 			
 			//Save or clear username on form submit
-			$('#admin-login-form').on('submit', function () {
+			$('#jam-login-form').on('submit', function () {
 				const username = $login.val().trim();
 				if ($rememberMe.is(':checked') && username) {
 					localStorage.setItem(STORAGE_KEY, username);

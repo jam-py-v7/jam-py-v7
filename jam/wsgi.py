@@ -83,7 +83,7 @@ class JamRequest(Request):
             if consts.SAFE_MODE and task.timeout:
                 expires = time.time() + task.timeout
                 cookie.modified = True
-            secure = self.environ.get('wsgi.url_scheme') == 'https'
+            secure = self.environ.get('wsgi.url_scheme') == 'https' or self.environ.get('HTTP_X_FORWARDED_PROTO') == 'https'
             cookie.save_cookie(response, key=self.session_key, session_expires=expires, max_age=task.timeout if (consts.SAFE_MODE and task and task.timeout) else 12 * 60 * 60, httponly=True, samesite='Lax', secure=secure)
 
 def create_application(from_file=None, load_task=False, testing=False):
@@ -508,6 +508,9 @@ class App(object):
         return login_user(self.admin, login, password, self.admin == task, ip, session_uuid)
 
     def login(self, request, task, form_data):
+        if request.method == 'POST':
+            if not (request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.headers.get('X-CSRF-Token') or request.form.get('csrf_token')):
+                return Response('Missing CSRF validation header', status=403)
         time.sleep(0.3)
         request.task = task
         ip = None
@@ -719,12 +722,19 @@ class App(object):
     def on_api(self, request):
         error = ''
         if request.method == 'POST':
+            if request.content_type and 'application/json' not in request.content_type:
+                return Response('Content-Type must be application/json', status=400)
+            if not (request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.headers.get('X-CSRF-Token')):
+                return Response('Missing CSRF validation header', status=403)
             r = {'result': None, 'error': None}
             try:
                 data = request.get_data()
                 if type(data) != str:
                     data = to_str(data, 'utf-8')
-                method, task_id, item_id, params, modification = json.loads(data)
+                data_json = json.loads(data)
+                if not isinstance(data_json, (list, tuple)) or len(data_json) < 5:
+                    raise Exception('Invalid API payload format')
+                method, task_id, item_id, params, modification = data_json[:5]
                 if task_id == 0:
                     if self.production:
                         raise Exception('Server is in production mode.')
@@ -800,6 +810,10 @@ class App(object):
 
     def on_ext(self, request):
         if request.method == 'POST':
+            if request.content_type and 'application/json' not in request.content_type and 'form' not in request.content_type:
+                return Response('Invalid Content-Type', status=400)
+            if not (request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.headers.get('X-CSRF-Token')):
+                return Response('Missing CSRF validation header', status=403)
             r = {'result': None, 'error': None}
             method = get_path_info(request.environ)
             data = request.get_data()
@@ -843,6 +857,8 @@ class App(object):
 
     def on_upload(self, request):
         if request.method == 'POST':
+            if not (request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.headers.get('X-CSRF-Token')):
+                return Response('Missing CSRF validation header', status=403)
             r = {'result': None, 'error': None}
             task_id = int(request.form.get('task_id'))
             item_id = int(request.form.get('item_id'))
@@ -878,6 +894,7 @@ class App(object):
                                 full_path = os.path.realpath(os.path.join(to_str(self.work_dir, 'utf-8'), path, file_name))
                                 if not full_path.startswith(os.path.realpath(to_str(self.work_dir, 'utf-8')) + os.sep):
                                     r['error'] = 'Invalid upload path traversal'
+                                    return self.create_post_response(request, r)
                                 else:
                                     r['result']['data'] = {'file_name': file_name, 'path': path}
                         if not upload_result:

@@ -190,7 +190,8 @@
             </div>
             {% endif %}
 
-            <form action="" method="POST" autocomplete="off">
+            <form action="" method="POST" autocomplete="off" onsubmit="document.cookie='csrf_token=1';">
+                <input type="hidden" name="csrf_token" value="1">
                 <div class="mb-3">
                     <label for="login" class="form-label dev-label">{{ login_text }}</label>
                     <input type="text" class="form-control form-control-dev" id="login" name="login" value="{{ login }}" required autofocus placeholder="username">
@@ -219,6 +220,11 @@
 
 <!-- JS Dependencies -->
 <script src="jam/js/jquery-4.0.0.min.js"></script>
+    <script>
+        $('form').on('submit', function() {
+            this.insertAdjacentHTML('beforeend', '<input type="hidden" name="csrf_token" value="1">');
+        });
+    </script>
 <script type="module" src="jam/js/bs6/bootstrap.bundle.js"></script>
 <script>
     $(document).ready(function() {

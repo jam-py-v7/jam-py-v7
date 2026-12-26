@@ -82,9 +82,9 @@ API
 .. autoclass:: SessionMiddleware
     :members:
 """
+import json
 import os
 import pathlib
-import pickle
 import re
 import tempfile
 from hashlib import sha1
@@ -259,10 +259,10 @@ class FilesystemSessionStore(SessionStore):
     def save(self, session):
         fn = self.get_session_filename(session.sid)
         fd, tmp = tempfile.mkstemp(suffix=_fs_transaction_suffix, dir=self.path)
-        f = os.fdopen(fd, "wb")
+        f = os.fdopen(fd, "wt", encoding="utf-8")
 
         try:
-            pickle.dump(dict(session), f, pickle.HIGHEST_PROTOCOL)
+            json.dump(dict(session), f)
         finally:
             f.close()
 
@@ -285,7 +285,7 @@ class FilesystemSessionStore(SessionStore):
             return self.new()
 
         try:
-            f = open(self.get_session_filename(sid), "rb")
+            f = open(self.get_session_filename(sid), "rt", encoding="utf-8")
         except IOError:
             if self.renew_missing:
                 return self.new()
@@ -294,7 +294,7 @@ class FilesystemSessionStore(SessionStore):
         else:
             try:
                 try:
-                    data = pickle.load(f)
+                    data = json.load(f)
                 except Exception:
                     data = {}
             finally:

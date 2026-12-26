@@ -212,10 +212,10 @@ class AbstractDB(object):
                 raise Exception(consts.language('edit_record_modified'))
             if delta.change_log.record_status == consts.RECORD_DETAILS_MODIFIED:
                 delta._record_version_field.value += 1
-                delta.execute_query('UPDATE "%s" SET "%s"=COALESCE("%s", 0)+1 WHERE "%s"=%s' % \
+                sql = 'UPDATE "%s" SET "%s"=COALESCE("%s", 0)+1 WHERE "%s"=?' % \
                     (delta.table_name, delta._record_version_db_field_name,
-                        delta._record_version_db_field_name, delta._primary_key_db_field_name,
-                        delta._record_version_field.value))
+                        delta._record_version_db_field_name, delta._primary_key_db_field_name)
+                delta.execute_query(cursor, sql, [delta._record_version_field.value])
 
     def update_record(self, delta, cursor):
         self.check_record_version(delta, cursor)
@@ -770,8 +770,9 @@ class AbstractDB(object):
         sql_literal = conditions.next_literal
         filter_sign = self.get_filter_sign(item, filter_type, value)
         if filter_type in (consts.FILTER_IN, consts.FILTER_NOT_IN):
-            values = [to_str(v) for v in value if v is not None]
-            sql_literal = '(%s)' % ', '.join(values)
+            values = [self.convert_field_value(field, v) for v in value if v is not None]
+            conditions.params.extend(values)
+            sql_literal = '(%s)' % ', '.join([conditions.next_literal for _ in values])
             value = None
         elif filter_type == consts.FILTER_RANGE:
             param1 = self.convert_field_value(field, value[0])

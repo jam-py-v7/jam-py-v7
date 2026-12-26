@@ -114,7 +114,7 @@ class MetaDataImport(object):
                     data_lists = json.loads(data)
                     for item_name in metadata_items:
                         item = self.task.item_by_name(item_name)
-                        self.task.execute('DELETE FROM "%s" WHERE "DELETED" = 1' % item.table_name)
+                        self.task.execute('DELETE FROM "%s" WHERE "DELETED" = 1' % item.table_name.replace('"', '""'))
                         old_item = item.copy(handlers=False)
                         old_item.soft_delete = False
                         old_item.open(expanded=False)

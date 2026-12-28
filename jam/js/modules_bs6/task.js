@@ -5,7 +5,6 @@ import {Item, Detail} from "./item.js";
 import ModalForms from "./modals.js";
 import Report from "./report.js";
 import * as bootstrap from 'bootstrap';
-//import * as bootstrap from "./bs6/bootstrap.bundle.js";
 
 class Task extends AbsrtactItem {
     constructor(item_name, caption) {
@@ -114,6 +113,9 @@ class Task extends AbsrtactItem {
             contentType: contentType,
             async: async,
             cache: false,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             data: JSON.stringify([request, this.ID, item.ID, params, self.modification]),
             statusCode: statusCode,
             success: function(data) {
@@ -194,6 +196,7 @@ class Task extends AbsrtactItem {
         formData.append("item_id", options.item_id);
         formData.append("field_id", options.field_id);
         xhr.open('POST', 'upload', true);
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
         if (options.callback) {
             xhr.onload = function(e) {
                 var response,

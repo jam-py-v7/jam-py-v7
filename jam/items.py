@@ -8,7 +8,7 @@ import types
 import logging
 import sqlparse
 
-from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import generate_password_hash as _generate_password_hash, check_password_hash as _check_password_hash
 from werkzeug.utils import redirect
 from sqlalchemy.pool import NullPool, QueuePool
 
@@ -677,11 +677,33 @@ class AbstractServerTask(AbstrTask):
     def execute_select(self, command): #depricated
         return self.select(command)
 
-    def generate_password_hash(self, password, method='pbkdf2:sha256', salt_length=8):
-        return generate_password_hash(password, method, salt_length)
+    def generate_password_hash(self, password, method='argon2', salt_length=8):
+        if method.startswith('argon2'):
+            import argon2
+            ph = argon2.PasswordHasher()
+            return ph.hash(password)
+        elif method.startswith('bcrypt'):
+            import bcrypt
+            return bcrypt.hashpw(to_bytes(password), bcrypt.gensalt()).decode('utf-8')
+        else:
+            return _generate_password_hash(password, method, salt_length)
 
     def check_password_hash(self, pwhash, password):
-        return check_password_hash(pwhash, password)
+        if pwhash.startswith('$argon2'):
+            try:
+                import argon2
+                ph = argon2.PasswordHasher()
+                return ph.verify(pwhash, password)
+            except Exception:
+                return False
+        elif pwhash.startswith('$2b$') or pwhash.startswith('$2a$') or pwhash.startswith('$2y$'):
+            try:
+                import bcrypt
+                return bcrypt.checkpw(to_bytes(password), to_bytes(pwhash))
+            except Exception:
+                return False
+        else:
+            return _check_password_hash(pwhash, password)
 
     def get_module_name(self):
         return str(self.item_name)

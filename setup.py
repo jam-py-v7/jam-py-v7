@@ -21,6 +21,9 @@ setup(
         "sqlparse",
         "standard-imghdr",
         "jinja2",
+        "argon2-cffi",
+        "python-magic; sys_platform != 'win32'",
+        "python-magic-bin; sys_platform == 'win32'"
     ],
     packages=[
         'jam', 'jam.db', 'jam.admin', 'jam.secure_cookie'

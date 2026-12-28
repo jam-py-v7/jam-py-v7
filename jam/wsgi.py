@@ -144,6 +144,21 @@ class JamLogger(object):
         self.log.critical(msg, *args, **kwargs)
 
 class App(object):
+    def validate_csrf(self, request):
+        if request.method == 'POST':
+            if not (request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.headers.get('X-CSRF-Token')):
+                return False
+            origin = request.headers.get('Origin')
+            referer = request.headers.get('Referer')
+            host = request.host
+            if origin:
+                if host not in origin:
+                    return False
+            elif referer:
+                if host not in referer:
+                    return False
+        return True
+
     def __init__(self, work_dir, load_task):
         mimetypes.add_type('text/cache-manifest', '.appcache')
         self.started = datetime.datetime.now()
@@ -540,10 +555,12 @@ class App(object):
         request.task = task
         response = None
         if self.admin == task:
-            del request.client_cookie['info']
+            if 'info' in request.client_cookie:
+                del request.client_cookie['info']
         else:
             response = redirect('/')
-            del request.client_cookie['info']
+            if 'info' in request.client_cookie:
+                del request.client_cookie['info']
             request.save_client_cookie(response, self.task)
         jam.context.session = None
         return response
@@ -724,8 +741,8 @@ class App(object):
         if request.method == 'POST':
             if request.content_type and 'application/json' not in request.content_type:
                 return Response('Content-Type must be application/json', status=400)
-            if not (request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.headers.get('X-CSRF-Token')):
-                return Response('Missing CSRF validation header', status=403)
+            if not self.validate_csrf(request):
+                return Response('Missing or invalid CSRF validation / Origin header', status=403)
             r = {'result': None, 'error': None}
             try:
                 data = request.get_data()
@@ -812,8 +829,8 @@ class App(object):
         if request.method == 'POST':
             if request.content_type and 'application/json' not in request.content_type and 'form' not in request.content_type:
                 return Response('Invalid Content-Type', status=400)
-            if not (request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.headers.get('X-CSRF-Token')):
-                return Response('Missing CSRF validation header', status=403)
+            if not self.validate_csrf(request):
+                return Response('Missing or invalid CSRF validation / Origin header', status=403)
             r = {'result': None, 'error': None}
             method = get_path_info(request.environ)
             data = request.get_data()
@@ -857,8 +874,8 @@ class App(object):
 
     def on_upload(self, request):
         if request.method == 'POST':
-            if not (request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.headers.get('X-CSRF-Token')):
-                return Response('Missing CSRF validation header', status=403)
+            if not self.validate_csrf(request):
+                return Response('Missing or invalid CSRF validation / Origin header', status=403)
             r = {'result': None, 'error': None}
             task_id = int(request.form.get('task_id'))
             item_id = int(request.form.get('item_id'))
@@ -898,29 +915,42 @@ class App(object):
                                 else:
                                     r['result']['data'] = {'file_name': file_name, 'path': path}
                         if not upload_result:
+                            field = None
                             if item_id != -1 and field_id != -1:
                                 item = task.item_by_ID(item_id)
-                                field = item.field_by_ID(field_id)
-                                if field.data_type == consts.IMAGE:
-                                    if not valid_uploaded_file('image/*', ext):
-                                        r['error'] = consts.lang['upload_not_allowed']
-                                elif field.data_type == consts.FILE:
-                                    if not valid_uploaded_file(field.field_file['accept'], ext):
-                                        r['error'] = consts.lang['upload_not_allowed']
+                                if not item:
+                                    r['error'] = 'Invalid item ID'
                                 else:
-                                    r['error'] = 'Operation prohibited'
+                                    if hasattr(item, 'can_edit') and not item.can_edit():
+                                        r['error'] = 'Permission denied'
+                                    elif hasattr(item, 'can_create') and not item.can_create():
+                                        r['error'] = 'Permission denied'
+                                    field = item.field_by_ID(field_id)
+                                    if not field:
+                                        r['error'] = 'Invalid field ID'
+                                    elif field.data_type == consts.IMAGE:
+                                        if not valid_uploaded_file('image/*', ext):
+                                            r['error'] = consts.lang['upload_not_allowed']
+                                    elif field.data_type == consts.FILE:
+                                        if not valid_uploaded_file(field.field_file['accept'], ext):
+                                            r['error'] = consts.lang['upload_not_allowed']
+                                    else:
+                                        r['error'] = 'Operation prohibited'
                             else:
-                                if not ext in consts.upload_file_ext:
+                                if task_id != 0 and hasattr(task, 'can_create') and not task.can_create():
+                                    r['error'] = 'Permission denied'
+                                elif not ext in consts.upload_file_ext:
                                     r['error'] = '%s - %s' % (request.form.get('file_name'), consts.lang['upload_not_allowed'])
                                     self.log.error(r['error'])
                             file_name = secure_filename(file_name)
                             file_name = file_name.replace('?', '')
                             base, ext = os.path.splitext(file_name)
-                            date_suffix = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S_%f')
-                            file_name = ('%s_%s%s') % (base, date_suffix, ext)
+                            unique_id = uuid.uuid4().hex
+                            file_name = ('%s_%s%s') % (base, unique_id, ext)
                             if len(file_name) > 255:
-                                base = base[:len(base) - (len(file_name) - 255)]
-                                file_name = ('%s_%s%s') % (base, date_suffix, ext)
+                                max_base_len = 255 - len(unique_id) - len(ext) - 1
+                                base = base[:max(0, max_base_len)]
+                                file_name = ('%s_%s%s') % (base, unique_id, ext)
                             if task_id == 0:
                                 path = os.path.join('static', 'builder')
                             else:
@@ -928,8 +958,47 @@ class App(object):
                             if not r['error']:
                                 dir_path = os.path.join(to_str(self.work_dir, 'utf-8'), path)
                                 if not os.path.exists(dir_path):
-                                    os.makedirs(dir_path)
-                                f.save(os.path.join(dir_path, file_name))
+                                    os.makedirs(dir_path, mode=0o755)
+                                else:
+                                    try:
+                                        os.chmod(dir_path, 0o755)
+                                    except Exception:
+                                        pass
+
+                                target_file_path = os.path.join(dir_path, file_name)
+                                f.save(target_file_path)
+
+                                try:
+                                    import magic
+                                    mime = magic.Magic(mime=True)
+                                    with open(target_file_path, 'rb') as magic_f:
+                                        file_mime = mime.from_buffer(magic_f.read(2048))
+
+                                    allowed_mimes = []
+                                    if field and field.data_type == consts.IMAGE:
+                                        allowed_mimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml']
+                                    elif field and field.data_type == consts.FILE:
+                                        accept_str = field.field_file.get('accept', '')
+                                        allowed_mimes = [m.strip() for m in accept_str.split(',') if m.strip()]
+                                    else:
+                                        allowed_mimes = ['application/pdf', 'application/zip', 'text/plain', 'image/jpeg', 'image/png', 'image/gif']
+
+                                    if allowed_mimes and not any(
+                                        (am.endswith('/*') and file_mime.startswith(am[:-1])) or
+                                        (file_mime == am)
+                                        for am in allowed_mimes
+                                    ):
+                                        os.remove(target_file_path)
+                                        r['error'] = 'Invalid file content MIME type: %s' % file_mime
+                                        return self.create_post_response(request, r)
+                                except (ImportError, Exception):
+                                    pass
+
+                                try:
+                                    os.chmod(target_file_path, 0o644)
+                                except Exception:
+                                    pass
+
                                 r['result']['data'] = {'file_name': file_name, 'path': path}
                     else:
                         r['error'] = 'File upload invalid parameters'
